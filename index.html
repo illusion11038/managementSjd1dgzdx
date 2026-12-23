@@ -1,0 +1,2774 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>管理学 · 视觉记忆宫殿（马工程重点版 12章47考点）</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --bg-elev: #111827;
+      --bg-card: #161f33;
+      --bg-soft: rgba(255, 255, 255, 0.045);
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #eef2ff;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      --accent: #6366f1;
+    }
+    html.light {
+      --bg: #f6f3ec;
+      --bg-elev: #fffdf9;
+      --bg-card: #ffffff;
+      --bg-soft: rgba(15, 23, 42, 0.04);
+      --border: rgba(15, 23, 42, 0.12);
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", sans-serif;
+      background:
+        radial-gradient(1200px 600px at 10% -10%, rgba(99, 102, 241, 0.14), transparent 60%),
+        radial-gradient(900px 500px at 90% 10%, rgba(16, 185, 129, 0.10), transparent 55%),
+        radial-gradient(800px 500px at 50% 100%, rgba(244, 63, 94, 0.08), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+    html.light body {
+      background:
+        radial-gradient(1000px 500px at 5% 0%, rgba(99, 102, 241, 0.07), transparent 60%),
+        radial-gradient(900px 500px at 95% 5%, rgba(217, 119, 6, 0.07), transparent 55%),
+        var(--bg);
+    }
+    .glass {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      border-color: rgba(129, 140, 248, 0.45);
+    }
+    .soft-pill {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+    }
+    .muted { color: var(--text-muted); }
+    .dim { color: var(--text-dim); }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.28); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148,163,184,0.45); }
+
+    /* Animations */
+    @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes pulseSoft { 0%, 100% { opacity: 0.55; transform: scale(1); } 50% { opacity: 1; transform: scale(1.04); } }
+    @keyframes flowDash { to { stroke-dashoffset: -28; } }
+    @keyframes floatY { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-4px); } }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .spin-slow { animation: spinSlow 24s linear infinite; transform-origin: center; }
+    .spin-slow:hover { animation-play-state: paused; }
+    .dash-flow { stroke-dasharray: 8 6; animation: flowDash 1.2s linear infinite; }
+    .fade-in { animation: fadeIn 0.28s ease-out forwards; }
+    .float-y { animation: floatY 3.6s ease-in-out infinite; }
+
+    /* 3D Flashcard */
+    .perspective { perspective: 1400px; }
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      min-height: 310px;
+      transition: transform 0.65s cubic-bezier(0.23, 1, 0.32, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-inner.is-flipped { transform: rotateY(180deg); }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: 1.25rem;
+      padding: 1.75rem;
+    }
+    .flip-back { transform: rotateY(180deg); }
+
+    /* Range slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148,163,184,0.28);
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: #6366f1;
+      border: 2px solid #fff;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(99,102,241,0.5);
+    }
+
+    /* Node pulse in Atlas */
+    .atlas-node { cursor: pointer; transition: opacity 0.2s ease; }
+    .atlas-node:hover circle.node-core { filter: brightness(1.18); }
+
+    /* Compact table */
+    .study-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+    .study-table th, .study-table td {
+      border: 1px solid var(--border);
+      padding: 0.55rem 0.7rem;
+      text-align: center;
+    }
+    .study-table th { background: var(--bg-soft); font-weight: 600; }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      opacity: 0;
+      transition: all 0.28s ease;
+      z-index: 999;
+      pointer-events: none;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-40 glass border-x-0 border-t-0 backdrop-blur-md">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 h-16 flex items-center justify-between gap-2 sm:gap-4">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl flex items-center justify-center text-white font-bold shrink-0 shadow-lg" style="background:linear-gradient(135deg,#6366f1,#ec4899);">
+          管
+        </div>
+        <div class="min-w-0 leading-tight">
+          <div class="font-bold text-sm sm:text-base truncate">管理学 · 视觉记忆宫殿</div>
+          <div class="text-[11px] muted truncate hidden sm:block">马工程重点教材 · 12章 · 47个核心考点</div>
+        </div>
+      </div>
+
+      <!-- View Switcher -->
+      <nav class="flex items-center gap-1 p-1 rounded-xl soft-pill shrink-0" aria-label="视图切换">
+        <button data-view="atlas" class="view-btn px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition whitespace-nowrap">全景星图</button>
+        <button data-view="studio" class="view-btn px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition whitespace-nowrap">沉浸精读</button>
+        <button data-view="flash" class="view-btn px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition whitespace-nowrap">闪卡测验</button>
+      </nav>
+
+      <!-- Search + Progress + Theme -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="relative hidden md:block">
+          <input id="searchInput" type="text" placeholder="搜索考点：如 PDCA、期望…" class="w-44 lg:w-56 pl-8 pr-3 py-1.5 rounded-xl text-xs soft-pill outline-none focus:border-indigo-400" style="color:var(--text);" />
+          <svg class="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+        </div>
+        <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl soft-pill text-xs font-medium" title="已掌握考点进度">
+          <svg class="w-5 h-5 -rotate-90" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9" fill="none" stroke="rgba(148,163,184,0.28)" stroke-width="3"/>
+            <circle id="progressRing" cx="12" cy="12" r="9" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round" stroke-dasharray="56.55" stroke-dashoffset="56.55"/>
+          </svg>
+          <span id="progressText">0/47</span>
+        </div>
+        <button id="syncBtn" onclick="openSyncModal()" class="px-2.5 h-9 rounded-xl soft-pill flex items-center gap-1 text-xs font-semibold hover:border-sky-400 transition shrink-0" title="多设备同步备注与进度"><span>☁️</span><span class="hidden sm:inline">同步</span></button>
+        <button id="themeToggle" class="w-9 h-9 rounded-xl soft-pill flex items-center justify-center text-sm hover:border-indigo-400 transition" title="切换深浅主题">🌙</button>
+      </div>
+    </div>
+    <!-- Mobile search bar -->
+    <div class="md:hidden px-3 pb-2.5">
+      <input id="searchInputMobile" type="text" placeholder="搜索 47 个重点考点（如 泰勒、SWOT、冲突、控制）…" class="w-full px-3 py-1.5 rounded-xl text-xs soft-pill outline-none" style="color:var(--text);" />
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-[1440px] mx-auto px-3 sm:px-5 py-4 sm:py-6">
+
+    <!-- ==================== VIEW 1: ATLAS (全景星图) ==================== -->
+    <section id="view-atlas" class="fade-in space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Star Map Canvas -->
+        <div class="lg:col-span-8 card rounded-3xl p-4 sm:p-6 relative overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h1 class="text-lg sm:text-xl font-bold">五大职能 · 12章知识星系</h1>
+              <p class="text-xs muted mt-0.5">点击任意章节星球直接跳转至该章精读与交互图解；五大篇构成“螺旋上升”的管理循环。</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5 text-[11px]">
+              <span class="px-2 py-0.5 rounded-full font-medium" style="background:rgba(99,102,241,.18);color:#818cf8;">● 总论</span>
+              <span class="px-2 py-0.5 rounded-full font-medium" style="background:rgba(14,165,233,.18);color:#38bdf8;">● 决策</span>
+              <span class="px-2 py-0.5 rounded-full font-medium" style="background:rgba(16,185,129,.18);color:#34d399;">● 组织</span>
+              <span class="px-2 py-0.5 rounded-full font-medium" style="background:rgba(245,158,11,.18);color:#fbbf24;">● 领导</span>
+              <span class="px-2 py-0.5 rounded-full font-medium" style="background:rgba(244,63,94,.18);color:#fb7185;">● 控制</span>
+            </div>
+          </div>
+          <div class="w-full overflow-hidden rounded-2xl border" style="border-color:var(--border);background:radial-gradient(circle at 50% 50%, rgba(99,102,241,0.12), rgba(15,23,42,0.02) 70%);">
+            <svg id="atlasSvg" viewBox="0 0 820 500" class="w-full h-auto block"></svg>
+          </div>
+          <div id="atlasHoverInfo" class="mt-3 p-3 rounded-xl soft-pill text-xs flex flex-wrap items-center justify-between gap-2">
+            <span>提示：悬停星球预览重点，点击进入沉浸精读。</span>
+            <button id="atlasStartBtn" class="px-3 py-1 rounded-lg bg-indigo-500 text-white font-medium hover:bg-indigo-600 transition">从第1章开始学 →</button>
+          </div>
+        </div>
+
+        <!-- Quick Chapter Grid -->
+        <div class="lg:col-span-4 space-y-3">
+          <div class="card rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-2">
+              <div class="text-sm font-bold">📚 复习导航 · 五大篇 12 章</div>
+              <span class="text-[11px] muted">共 47 个重点</span>
+            </div>
+            <div id="atlasChapterList" class="space-y-2 max-h-[430px] overflow-y-auto pr-1"></div>
+          </div>
+          <div class="card rounded-2xl p-4 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-xs muted">记忆法推荐</div>
+              <div class="text-sm font-semibold mt-0.5">先看图 → 玩交互 → 刷闪卡口诀</div>
+            </div>
+            <button id="goFlashBtn" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-white shrink-0 transition hover:opacity-90" style="background:linear-gradient(135deg,#f59e0b,#ef4444);">开始闪卡 ⚡</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search Results Overlay Panel (when searching) -->
+      <div id="atlasSearchResults" class="hidden card rounded-2xl p-4 sm:p-5"></div>
+
+      <!-- Quick Overview Matrix -->
+      <div class="card rounded-3xl p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h2 class="text-base sm:text-lg font-bold">🧭 全书核心模型一览（点击直达交互实验室）</h2>
+          <span class="text-xs muted">含 8 个可操作互动模型</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="labShortcuts"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: STUDIO (沉浸精读) ==================== -->
+    <section id="view-studio" class="hidden fade-in">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Chapter & Topic Sidebar -->
+        <aside class="lg:col-span-3 card rounded-2xl p-3 lg:sticky lg:top-20 max-h-[calc(100vh-108px)] overflow-y-auto">
+          <div class="flex items-center justify-between px-2 pb-2 mb-2 border-b" style="border-color:var(--border);">
+            <span class="text-xs font-bold uppercase tracking-wider muted">重点目录 (PDF页码)</span>
+            <button id="resetProgressBtn" class="text-[11px] text-rose-400 hover:underline">重置进度</button>
+          </div>
+          <div id="studioSidebar" class="space-y-1.5"></div>
+        </aside>
+
+        <!-- Main Topic Stage -->
+        <div class="lg:col-span-9 space-y-4">
+          <div id="topicStage" class="space-y-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: FLASHCARDS & QUIZ (闪卡测验) ==================== -->
+    <section id="view-flash" class="hidden fade-in space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 card rounded-2xl p-4">
+        <div class="flex items-center gap-2">
+          <button id="subTabCards" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-500 text-white transition">3D 记忆闪卡 (47张)</button>
+          <button id="subTabQuiz" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold soft-pill transition">情境速测 (12题)</button>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <select id="flashFilterChapter" class="px-3 py-1.5 rounded-xl text-xs soft-pill outline-none" style="color:var(--text);">
+            <option value="all">全部 12 章</option>
+          </select>
+          <button id="flashOnlyUnmastered" class="px-3 py-1.5 rounded-xl text-xs soft-pill hover:border-amber-400 transition">只看未掌握</button>
+          <button id="flashShuffle" class="px-3 py-1.5 rounded-xl text-xs soft-pill hover:border-indigo-400 transition">随机打乱</button>
+        </div>
+      </div>
+
+      <!-- Flashcard Arena -->
+      <div id="flashArena" class="max-w-3xl mx-auto space-y-4">
+        <div class="flex items-center justify-between text-xs muted px-1">
+          <span id="flashCounter">第 1 / 47 张</span>
+          <span>点击卡片翻面 · 支持键盘 ← → 切卡 / 空格翻面</span>
+        </div>
+        <div class="perspective cursor-pointer" id="flashCardWrap">
+          <div class="flip-inner" id="flashFlipInner">
+            <div class="flip-face card border-2" id="flashFront"></div>
+            <div class="flip-face flip-back card border-2" id="flashBack"></div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+          <button id="flashPrev" class="px-4 py-2 rounded-xl soft-pill text-sm font-medium hover:border-indigo-400 transition">← 上一张</button>
+          <button id="flashFlipBtn" class="px-5 py-2 rounded-xl bg-indigo-500 text-white text-sm font-semibold hover:bg-indigo-600 transition">翻面看口诀</button>
+          <button id="flashMasterBtn" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 transition">✓ 记住了</button>
+          <button id="flashNext" class="px-4 py-2 rounded-xl soft-pill text-sm font-medium hover:border-indigo-400 transition">下一张 →</button>
+        </div>
+      </div>
+
+      <!-- Quiz Arena -->
+      <div id="quizArena" class="hidden max-w-3xl mx-auto space-y-4">
+        <div id="quizContainer" class="card rounded-3xl p-5 sm:p-7 space-y-5"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- In-page Note Modal -->
+  <div id="noteModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background:rgba(2,6,23,0.68);backdrop-filter:blur(6px);" onclick="if(event.target===this) closeNoteModal()">
+    <div class="glass-card rounded-3xl w-full max-w-md p-5 shadow-2xl" style="border:1px solid var(--border);background:var(--bg-card);">
+      <div class="flex items-start justify-between gap-3 mb-3">
+        <div class="min-w-0">
+          <div class="text-[11px] font-semibold text-amber-400 tracking-wide mb-0.5">记忆技巧备注</div>
+          <h3 id="noteModalTitle" class="text-base font-extrabold truncate"></h3>
+        </div>
+        <button onclick="closeNoteModal()" aria-label="关闭" class="w-8 h-8 rounded-full soft-pill flex items-center justify-center text-sm font-bold shrink-0 hover:border-slate-400">×</button>
+      </div>
+      <div id="notePreviewWrap" class="hidden mb-3 p-3 rounded-2xl text-xs leading-relaxed whitespace-pre-wrap break-words" style="background:rgba(245,158,11,0.10);border:1px solid rgba(245,158,11,0.28);"></div>
+      <textarea id="noteTextarea" rows="5" placeholder="输入你的记忆技巧、顺口溜、联想画面或易错提醒……" class="w-full rounded-2xl p-3 text-sm leading-relaxed outline-none resize-none transition" style="background:var(--bg-soft);border:1px solid var(--border);color:var(--text);"></textarea>
+      <div class="flex items-center justify-between gap-2 mt-3">
+        <div class="flex items-center gap-1.5">
+          <button id="noteClearBtn" onclick="clearNote()" class="px-3 py-2 rounded-xl text-xs font-semibold soft-pill text-rose-400 hover:border-rose-400 transition">清空</button>
+          <button onclick="openSyncFromNote()" class="px-2.5 py-2 rounded-xl text-xs font-semibold soft-pill text-sky-400 hover:border-sky-400 transition" title="把备注同步到手机或电脑">☁️ 同步</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="closeNoteModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold soft-pill transition">取消</button>
+          <button onclick="saveNote()" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 transition">保存备注</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-page Multi-device Sync Modal -->
+  <div id="syncModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background:rgba(2,6,23,0.72);backdrop-filter:blur(6px);" onclick="if(event.target===this) closeSyncModal()">
+    <div class="glass-card rounded-3xl w-full max-w-lg p-5 shadow-2xl max-h-[90vh] overflow-y-auto" style="border:1px solid var(--border);background:var(--bg-card);">
+      <div class="flex items-start justify-between gap-3 mb-3">
+        <div class="min-w-0">
+          <div class="text-[11px] font-semibold text-sky-400 tracking-wide mb-0.5">多设备同步 · 免登录</div>
+          <h3 class="text-base font-extrabold">同步备注与掌握进度</h3>
+        </div>
+        <button onclick="closeSyncModal()" aria-label="关闭" class="w-8 h-8 rounded-full soft-pill flex items-center justify-center text-sm font-bold shrink-0 hover:border-slate-400">×</button>
+      </div>
+
+      <div id="syncStatsBar" class="mb-4 p-3 rounded-2xl flex flex-wrap items-center justify-between gap-2 text-xs" style="background:rgba(14,165,233,0.10);border:1px solid rgba(14,165,233,0.28);"></div>
+
+      <div id="syncLinkBanner" class="hidden mb-4 p-3 rounded-2xl text-xs leading-relaxed" style="background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.32);color:var(--text);"></div>
+
+      <!-- Export section -->
+      <div class="space-y-2 mb-4">
+        <div class="text-xs font-bold">1. 把本机数据发到其他设备</div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <button onclick="copySyncCode()" class="px-3 py-2.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 transition">复制同步码</button>
+          <button onclick="copySyncLink()" class="px-3 py-2.5 rounded-xl text-xs font-bold text-white bg-sky-600 hover:bg-sky-500 transition">复制同步链接</button>
+          <button onclick="exportSyncFile()" class="px-3 py-2.5 rounded-xl text-xs font-bold soft-pill hover:border-emerald-400 transition">导出 .json 文件</button>
+        </div>
+        <p class="text-[11px] muted leading-relaxed">把「同步链接」发到微信/备忘录，在另一台设备打开即可一键合并；若备注很多导致链接较长，建议使用「复制同步码」或「导出 .json 文件」。</p>
+      </div>
+
+      <!-- Import section -->
+      <div class="space-y-2 pt-3" style="border-top:1px solid var(--border);">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold">2. 导入其他设备的同步数据</span>
+          <label class="px-2.5 py-1 rounded-lg text-[11px] font-semibold soft-pill hover:border-sky-400 cursor-pointer transition">
+            选择 .json 文件
+            <input id="syncFileInput" type="file" accept=".json,application/json" class="hidden" onchange="importSyncFile(event)" />
+          </label>
+        </div>
+        <textarea id="syncCodeInput" rows="4" placeholder="在此粘贴同步码或完整的同步链接（#sync=...）……" class="w-full rounded-2xl p-3 text-xs leading-relaxed outline-none resize-none transition font-mono" style="background:var(--bg-soft);border:1px solid var(--border);color:var(--text);"></textarea>
+        <div class="flex flex-wrap items-center justify-end gap-2">
+          <button onclick="applySyncImport('overwrite')" class="px-3 py-2 rounded-xl text-xs font-semibold soft-pill text-rose-400 hover:border-rose-400 transition">覆盖本机</button>
+          <button onclick="applySyncImport('merge')" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 transition">智能合并（推荐）</button>
+        </div>
+        <p class="text-[11px] muted leading-relaxed">智能合并会保留两边所有「已掌握」记录，并把对方的备注合入本机（同一考点有不同备注时以导入内容为准）。</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="px-4 py-2 rounded-xl text-xs font-semibold text-white shadow-xl" style="background:rgba(15,23,42,0.92);border:1px solid rgba(255,255,255,0.18);"></div>
+
+  <script>
+    // =========================================================================
+    // 1. CHAPTER METADATA (12 Chapters, 5 Parts, Exact Colors & PDF Pages)
+    // =========================================================================
+    const CHAPTERS = [
+      { id: 1,  part: '总论', color: '#6366f1', title: '管理导论',         page: 28,  x: 135, y: 120 },
+      { id: 2,  part: '总论', color: '#818cf8', title: '管理理论的历史演变', page: 53,  x: 135, y: 265 },
+      { id: 3,  part: '决策', color: '#0ea5e9', title: '决策与决策过程',     page: 79,  x: 295, y: 95  },
+      { id: 4,  part: '决策', color: '#38bdf8', title: '环境分析与理性决策', page: 92,  x: 315, y: 225 },
+      { id: 5,  part: '决策', color: '#0284c7', title: '决策的实施与调整',   page: 112, x: 280, y: 365 },
+      { id: 6,  part: '组织', color: '#10b981', title: '组织设计',           page: 134, x: 470, y: 105 },
+      { id: 7,  part: '组织', color: '#34d399', title: '人员配备',           page: 166, x: 490, y: 250 },
+      { id: 8,  part: '组织', color: '#059669', title: '组织文化',           page: 185, x: 455, y: 390 },
+      { id: 9,  part: '领导', color: '#f59e0b', title: '领导的一般理论',     page: 200, x: 640, y: 115 },
+      { id: 10, part: '领导', color: '#fbbf24', title: '激励',               page: 224, x: 655, y: 255 },
+      { id: 11, part: '领导', color: '#d97706', title: '沟通',               page: 244, x: 625, y: 390 },
+      { id: 12, part: '控制', color: '#f43f5e', title: '控制的类型与过程',   page: 264, x: 755, y: 240 },
+    ];
+
+    // =========================================================================
+    // 2. ALL 47 HIGHLIGHTED TOPICS (Grounded 100% in attached PDF)
+    // =========================================================================
+    const TOPICS = [
+      // -------- 第1章 管理导论 --------
+      {
+        id: 't1-1', ch: 1, page: 'P28–29', title: '组织的概念与特征',
+        tag: '基础概念',
+        mnemonic: '两目特界（两个人、明目标、特活动、有界限）',
+        summary: '“组织”在中文里是动名词：作动词指管理职能（分工+协调）；作名词指一群人为了实现某个共同目标而结合起来协同行动的集合体。',
+        points: [
+          ['两个或两个以上成员', '组织具有独立于成员自然生命的“社会生命”，成员可更换但组织可永存。'],
+          ['明确的目标', '实现共同目标是实现个人目标的基本前提。'],
+          ['特殊的活动', '组织不仅是人的集合，更是特定类群的人与特定资源的特殊结合。'],
+          ['相对明确的界限', '独立于外部其他组织，标明权力和利益范围（内部成员优先）。'],
+        ],
+        visual: 'org_features',
+      },
+      {
+        id: 't1-2', ch: 1, page: 'P31–33', title: '管理的概念、特征、内容',
+        tag: '核心骨架',
+        mnemonic: '决组领控创 · 目主客综',
+        summary: '管理就是为了有效地实现组织目标，由管理者利用相关知识、技术和方法对组织活动进行决策、组织、领导、控制并不断创新的过程。',
+        points: [
+          ['四大基本特征', '①目的是有效实现预定目标（工具/手段属性） ②主体是专门的管理者 ③客体是组织活动及其参与要素 ④多阶段、多工作的综合过程。'],
+          ['决策（首要职能）', '选择做正确的事；动态环境下决策取代计划成为首要职能。'],
+          ['组织 / 领导 / 控制', '组织：定岗建部搭结构；领导：用权力和影响力调动积极性；控制：查偏差、纠偏差。'],
+          ['创新', '随环境与认识变化，推动方法、人员安排乃至方向的变革与螺旋上升。'],
+        ],
+        visual: 'mgmt_flywheel',
+      },
+      {
+        id: 't1-3', ch: 1, page: 'P44–46', title: '全球化',
+        tag: '时代背景',
+        mnemonic: '球思本行 · 商适换创',
+        summary: '全球化既是事实（各国相互依赖加深），又是过程（技术与人类发展的结果）。核心范式：“全球化思考，本地化行动”（Think globally, act locally）。',
+        points: [
+          ['两大根本推动力', '①交通、信息与通信技术的发展（地球村） ②政治、经济、文化力量（联合国、WTO、跨国资源配置）。'],
+          ['教材经典案例', '联想以12.5亿美元收购IBM PC业务；海尔“三个1/3”全球化战略（国内产销、国内产外销、国外产外销）。'],
+          ['四大关键能力', '①国际商务知识 ②文化适应能力 ③换位思考能力 ④创新能力（跨地区、跨国家与跨文化管理能力）。'],
+        ],
+        visual: 'globalization',
+      },
+
+      // -------- 第2章 管理理论的历史演变 --------
+      {
+        id: 't2-1', ch: 2, page: 'P53–56', title: '泰勒科学管理',
+        tag: '古典理论',
+        mnemonic: '工分织 · 动锹差计例',
+        summary: '泰勒（“科学管理之父”）1911年出版《科学管理原理》，针对当时实际产量仅达劳动能力1/3的现状，用科学方法替代经验管理。',
+        points: [
+          ['① 改进工作方法、挑选培训工人', '动作与动素分解→去掉多余动素定标准工时；作业条件标准化（伯利恒装锹实验：每锹21.5磅效率最高）；科学挑选并集中批量培训工人。'],
+          ['② 改进分配方法', '实行“差别计件工资制”：未达定额按低工资率付酬，完成并超额按高工资率付酬，防止“磨洋工”。'],
+          ['③ 改进生产组织', '设专门计划部门把“计划职能”与“执行职能”分开；实行职能工长制（8个工长：4个计划、4个现场）；高层遵循例外管理原则。'],
+        ],
+        visual: 'taylor',
+      },
+      {
+        id: 't2-2', ch: 2, page: 'P57–59', title: '法约尔十四条原则',
+        tag: '必背高频',
+        mnemonic: '分权纪，指领从，酬中级序，公稳首团',
+        summary: '法约尔1916年《工业管理与一般管理》：区分“经营”（6职能）与“管理”（5要素：计划、组织、指挥、协调、控制），提出灵活运用的14条原则。',
+        points: [
+          ['结构与权力类', '1.劳动分工 2.权力与责任（责任是权力的孪生物） 3.纪律（对协定的尊重） 4.统一指挥（一下属只受一领导命令） 5.统一领导（一目标一领导一计划） 8.集中（尺度问题） 9.等级制度（可搭“联系板”横跳）。'],
+          ['激励与人性类', '6.个人利益服从整体利益 7.人员报酬（公平/激励/不过度） 10.秩序（物各有位、人各其位） 11.公平（善意+公道） 12.人员稳定 13.首创精神 14.人员团结（提倡面对面口头交流）。'],
+        ],
+        visual: 'fayol14',
+      },
+      {
+        id: 't2-3', ch: 2, page: 'P75–76', title: '业务流程再造（BPR）',
+        tag: '当代理论',
+        mnemonic: '成质服速 · 观流组试愿',
+        summary: '哈默和钱皮提出：以业务流程为中心、客户满意为目标，进行根本再思考和彻底再设计，在成本、质量、服务、速度上实现巨大改善。',
+        points: [
+          ['7条再造原则', '①围绕结果而非任务组织 ②让最终产品使用者参与流程 ③信息加工合并到产生信息的工作中 ④地理分散资源按集中处理 ⑤并行活动联系起来 ⑥在工作完成处决策并把控制融入流程 ⑦在信息源即时掌握信息。'],
+          ['5个关键阶段', '1.观念再造 → 2.流程再造（主导地位） → 3.组织再造（人力与技术基础结构） → 4.试点和切换（先试点后推广） → 5.实现愿景目标。'],
+        ],
+        visual: 'bpr',
+      },
+
+      // -------- 第3章 决策与决策过程 --------
+      {
+        id: 't3-1', ch: 3, page: 'P79–80', title: '决策的概念和要素',
+        tag: '核心概念',
+        mnemonic: '主制方目境（5大要素）',
+        summary: '“做正确的事”比“把事情做对”更重要。决策是为实现一定目标，在多个备选方案中选择一个方案的分析判断过程（狭义是行为，广义是过程）。',
+        points: [
+          ['决策主体', '单个决策者或群体（如董事会、委员会），核心要素。'],
+          ['决策制度', '决策过程中的人员安排（职务、职位、责权利关系）。'],
+          ['决策方案', '可供选择的至少两个以上备选行动方案（有可行性与创造性）。'],
+          ['组织目标 & 不确定性情境', '目标提供方向（宗旨/使命→战略→战术→作业）；不确定性情境指不可直接控制的“自然状态”。'],
+        ],
+        visual: 'decision_elements',
+      },
+      {
+        id: 't3-2', ch: 3, page: 'P82–84', title: '决策的分类',
+        tag: '三维分类',
+        mnemonic: '控程主：确风不 / 程非 / 个群',
+        summary: '按环境可控程度、决策问题性质、决策主体三大维度分类，不同维度决定不同的决策方法与风险承担。',
+        points: [
+          ['按环境可控程度', '确定型（信息准确结果可知） / 风险型（能预知各结果概率） / 不确定型（难以确切估计，企业最常见）。'],
+          ['按决策问题', '程序化决策（例行/重复性日常问题，有既定规则） / 非程序化决策（例外/偶发/非结构化重大问题）。'],
+          ['按决策主体', '个体决策（快） / 群体决策（优点：集思广益、知识面广、全面、易认同、敢担风险；缺点：效率低、易被小群体左右、可能偏离组织目标）。'],
+        ],
+        visual: 'decision_types',
+      },
+      {
+        id: 't3-3', ch: 3, page: 'P88–90', title: '决策的准则',
+        tag: '互动矩阵',
+        mnemonic: '重准灵 · 乐悲等悔（大中取大/小中取大/等概/最小后悔）',
+        summary: '包含提高效率效果的三原则（重要性、准确性、灵活性），以及不确定性情境下选择方案的四大准则（含教材表3-1、表3-2计算）。',
+        points: [
+          ['效率与效果3准则', '①重要性原则（分清主次、靠近问题） ②准确性原则（信息准、目标明、工具精） ③灵活性原则（应变能力）。'],
+          ['不确定型4准则（原题）', '某厂成本0.03元，批发价0.05元，滞销亏0.01元，产量/销量均为0~4000件：'],
+          ['四大结果速记', '乐观（大中取大）：选4000件（+80元）；悲观（小中取大）：选0件（0元）；等概率：选3000件（均值24元）；最小后悔：选3000件（最大机会损失30元）。'],
+        ],
+        visual: 'decision_matrix',
+      },
+
+      // -------- 第4章 环境分析与理性决策 --------
+      {
+        id: 't4-1', ch: 4, page: 'P92–93', title: '一般环境（宏观环境）',
+        tag: '同心圆图4-1',
+        mnemonic: '经技社政自（5大宏观要素）',
+        summary: '组织环境分三层：一般/宏观环境（外层）、具体/微观环境（中层）、组织内部环境（内核）。一般环境是对所有组织均能产生影响的外部因素。',
+        points: [
+          ['宏观5要素', '①经济环境（形势/财政税收/利率/物价） ②技术环境（生产/管理/服务技术） ③社会环境（风俗/文化传统/教育/价值观） ④政治法律环境（制度/法令/政策） ⑤自然资源（厂址/原料/环保责任）。'],
+          ['层次间关系', '一般环境往往通过影响具体环境作用于组织；一般环境与具体环境是相对的，且可相互转化。'],
+        ],
+        visual: 'env_rings',
+      },
+      {
+        id: 't4-2', ch: 4, page: 'P95–96', title: 'PEST 分析',
+        tag: '工具方法',
+        mnemonic: '政经社技（+表4-1人口）',
+        summary: '一般环境分析最常用的方法，将众多宏观环境概括为政治与法律（P）、经济（E）、社会与文化（S）、技术（T）四个方面（表4-1另列“人口”）。',
+        points: [
+          ['P 政治与法律', '环境保护、社会保障、反不正当竞争法、国家产业政策等。'],
+          ['E 经济', '增长率、政府收支、外贸收支及汇率、利率、通货膨胀率等。'],
+          ['S 社会与文化', '公民环保意识、消费文化、就业观念、工作观念等（+人口分布/年龄/收入）。'],
+          ['T 技术', '高新技术、工艺技术和基础研究的突破性进展。'],
+        ],
+        visual: 'pest',
+      },
+      {
+        id: 't4-3', ch: 4, page: 'P98', title: 'SWOT 分析',
+        tag: '互动矩阵',
+        mnemonic: '内优劣 · 外机威（安德鲁斯）',
+        summary: '哈佛大学安德鲁斯等人提出的内外部环境综合分析技术，将优势（S）、劣势（W）、机会（O）、威胁（T）组合成二维矩阵。',
+        points: [
+          ['内部条件', 'S 优势（Strengths） / W 劣势（Weaknesses）——相对概念，对比才能识别。'],
+          ['外部环境', 'O 机会（Opportunities） / T 威胁（Threats）——动态变化。'],
+          ['四大组合策略', 'SO（增长型：用优势抓机会）/ WO（扭转型：借机会补劣势）/ ST（多元/防御型：用优势抗威胁）/ WT（收缩/防御型：避劣势防威胁）。'],
+        ],
+        visual: 'swot',
+      },
+      {
+        id: 't4-4', ch: 4, page: 'P106–107', title: '活动方案生成方法',
+        tag: '4大方法',
+        mnemonic: '5W2H · 头脑风暴 · 德尔菲 · 强迫联系',
+        summary: '用于设计备选行动方案的四类经典方法，兼顾结构化提问与专家创造性思维。',
+        points: [
+          ['5W2H法', '美国陆军兵器修理部首创：Why、What、Where、When、Who、How、How much。'],
+          ['头脑风暴法', '定性面对面交流产生思维共振；专家规模10~15人、时间40~60分钟为佳；缺陷是易受权威与群体思维影响。'],
+          ['德尔菲法', '兰德公司提出；专家“背靠背”匿名发表意见，多轮统计反馈逐步统一；精度高但耗时耗资。'],
+          ['强迫联系法', '把固定目标与其他随机挑选的无关观点/目标强行建立联系，激发新创意。'],
+        ],
+        visual: 'gen_methods',
+      },
+      {
+        id: 't4-5', ch: 4, page: 'P108–109', title: '决策树方法',
+        tag: '互动计算器',
+        mnemonic: '方决圆态 · 概率乘损益减投资 · 留大剪小',
+        summary: '风险型决策常用树形图法：方块表决策点，圆形表状态节点（方案枝后），期望值累加后减去投资额比较净收益，落选方案标“剪断”。',
+        points: [
+          ['教材原题参数（P108）', '大厂投资30万：好(0.7)→100万，差(0.3)→-20万；期望=64万，净收益=64-30=34万。'],
+          ['方案二对比', '小厂投资20万：好(0.7)→40万，差(0.3)→30万；期望=37万，净收益=37-20=17万。'],
+          ['决策结论', '净收益34万 > 17万，选择建大厂，剪断小厂方案枝。'],
+        ],
+        visual: 'decision_tree',
+      },
+
+      // -------- 第5章 决策的实施与调整 --------
+      {
+        id: 't5-1', ch: 5, page: 'P112–114', title: '计划的类型',
+        tag: '三维矩阵',
+        mnemonic: '战战作 / 长中短 / 综专项',
+        summary: '计划是决策在时间与空间上的展开，按影响范围、时间跨度、涉及内容三个标准分为三组类型。',
+        points: [
+          ['战略 / 战术 / 作业', '战略（高层、长跨度、抽象概括、高不确定）→ 战术（中层、具体可操作）→ 作业（基层、命令性、可重复、刚性强）。'],
+          ['长期 / 中期 / 短期', '长期（5年以上，纲领性） / 中期（1年以上~5年以内） / 短期（1年及以内，最具体）。'],
+          ['综合 / 专业 / 项目', '综合（多部门总体） / 专业（单一职能如生产、销售、财务） / 项目（特定课题一次性任务，如新产品开发）。'],
+        ],
+        visual: 'plan_types',
+      },
+      {
+        id: 't5-2', ch: 5, page: 'P116', title: '滚动计划法',
+        tag: '互动动画',
+        mnemonic: '近具体、远概略（动态衔接）',
+        summary: '有机衔接长期、中期和短期计划的方法。每次执行后根据差异与环境变化修订并向后滚动，将远期计划逐步具体化，提高计划弹性与适应性。',
+        points: [
+          ['核心思想', '“近具体、远概略”：近期详尽可操作，远期只定大概方向。'],
+          ['主要优势', '既保证了计划工作的经济性，又能使计划与实际情况动态吻合，提高科学性。'],
+        ],
+        visual: 'rolling_plan',
+      },
+      {
+        id: 't5-3', ch: 5, page: 'P118–120', title: '目标管理的含义（MBO）',
+        tag: '德鲁克',
+        mnemonic: '参果自系 · 全半两型 · 定实评',
+        summary: '彼得·德鲁克1954年《管理的实践》提出：鼓励成员积极参与目标制定，在工作中实行自我控制、自觉完成任务的管理方法。',
+        points: [
+          ['4大特点', '①实行参与管理 ②重视工作成果而非工作行为本身 ③强调自我控制 ④建立系统的目标体系（纵无“断路”横无“短路”）。'],
+          ['2种类型', '全分解式（分解到个人，易竞争少协作） vs 半分解式（分解到科室/车间，利协作但易“大锅饭”）。'],
+          ['3阶段过程', '①目标制定与展开（调研、展开、定责授权） → ②目标实施（咨询指导、跟踪检查、协调平衡） → ③成果评价（评价、奖惩、总结经验）。'],
+        ],
+        visual: 'mbo',
+      },
+      {
+        id: 't5-4', ch: 5, page: 'P123–124', title: 'PDCA 循环（戴明环）',
+        tag: '互动动画',
+        mnemonic: '计划P 实施D 检查C 改进A（关键在A）',
+        summary: '美国质量管理专家威廉·戴明博士提出：P(Plan计划)→D(Do实施)→C(Check检查)→A(Action改进)，是推进计划与质量持续提升的科学程序。',
+        points: [
+          ['4大特点', '①大环套小环，一环扣一环 ②上升式循环（像爬楼梯，不是原地打转） ③综合性循环（四阶段相对而非截然分开） ④推动PDCA循环的关键是 A（改进）阶段。'],
+          ['核心机制', '成功的经验予以标准化；未解决的问题转入下一个PDCA循环继续攻关（共8个实施步骤）。'],
+        ],
+        visual: 'pdca',
+      },
+
+      // -------- 第6章 组织设计 --------
+      {
+        id: 't6-1', ch: 6, page: 'P134–135', title: '组织设计的任务',
+        tag: '双轨框架',
+        mnemonic: '静结构（职部层）+ 动制度（沟规激）',
+        summary: '组织设计的任务是设计清晰的组织结构，规划职能权限，编制职务说明书。包括静态的结构设计与动态的运行制度设计两大方面。',
+        points: [
+          ['静态：组织结构设计', '①职能设计（分解目标定岗位） ②部门设计（按相似/关联整合岗位） ③层级设计（纵层级+横联系，定管理幅度）。'],
+          ['动态：运行制度设计', '①沟通系统设计（确保信息传递与反馈） ②管理规范设计（规章制度保公平） ③激励设计（物质+精神激励与惩罚制度）。'],
+        ],
+        visual: 'org_design_tasks',
+      },
+      {
+        id: 't6-2', ch: 6, page: 'P139–140', title: '组织发展阶段（生命周期）',
+        tag: '互动S曲线',
+        mnemonic: '生创导 · 成方自 · 成授控 · 衰协繁 · 再合枯',
+        summary: '鲍尔丁提出“组织生命周期”概念。组织一般经历生成、成长、成熟、衰退和再生五个阶段，各阶段动力与核心风险各不相同。',
+        points: [
+          ['生成阶段', '动力：创造性 → 风险：领导力风险（集权于创始人）。'],
+          ['成长阶段', '动力：决策方向 → 风险：各自为政风险（需有机化、授中基层权）。'],
+          ['成熟阶段', '动力：授权 → 风险：控制风险（科层完善，创新受限）。'],
+          ['衰退阶段', '动力：协调 → 风险：繁文缛节风险（“大企业病”）。'],
+          ['再生阶段', '动力：合作 → 风险：人才枯竭风险（扁平化/矩阵制/流程再造）。'],
+        ],
+        visual: 'lifecycle',
+      },
+      {
+        id: 't6-3', ch: 6, page: 'P140–142', title: '组织设计的原则',
+        tag: '5大原则',
+        mnemonic: '目分幅权柔（一致/协作/反比/对等/弹性）',
+        summary: '现代组织设计归纳为五大核心原则，平衡效率、权责与适应性。',
+        points: [
+          ['目标一致原则', '目标一致 + 统一指挥（明确指挥链）。'],
+          ['分工与协作原则', '专业分工（简单化/提熟练）+ 克服弊端（单调/冲突）重视系统协调。'],
+          ['有效管理幅度原则', '规模一定时，管理幅度与组织层级呈反比例关系。'],
+          ['权责对等原则', '有权无责或有责无权都会导致混乱失衡。'],
+          ['柔性经济原则', '稳定性与适应性结合；结构精干合理，避免内耗。'],
+        ],
+        visual: 'org_principles',
+      },
+      {
+        id: 't6-4', ch: 6, page: 'P142–143', title: '组织结构的概念',
+        tag: '基础架构',
+        mnemonic: '分 · 组 · 协',
+        summary: '组织中正式确定的，使工作任务得以分解、组合和协调的框架体系，本质是组织成员的分工协作关系。',
+        points: [
+          ['工作任务分解', '横向分解（管理活动拆成不同任务） + 纵向分解（按管理幅度定层级和权责）。'],
+          ['任务组合（部门化）', '按职能、产品、区域将相似相关工作归口到特定部门。'],
+          ['组织协调', '应对环境不确定性、消除部门本位主义（职权分配、跨职能小组、委员会等）。'],
+        ],
+        visual: 'org_structure_concept',
+      },
+      {
+        id: 't6-5', ch: 6, page: 'P144–146', title: '有机式组织的特点',
+        tag: '互动对比',
+        mnemonic: '知柔分平技外（vs 机械式）',
+        summary: '伯恩斯和斯托克提出机械式与有机式两大极端。有机式结构松散灵活、适应性强，追求动态适应中的创新。',
+        points: [
+          ['① 基于知识与经验的专门化', '而非僵化基于职能的专门化。'],
+          ['② 柔性的职务与权限', '非程序化工作较多，被授权灵活承担。'],
+          ['③ 信息的分散与共享', '权力基于专业知识，而非仅基于职位。'],
+          ['④ 水平的沟通与信息传递', '横向、斜向沟通取代垂直命令链。'],
+          ['⑤ 对工作和技术的忠诚', '靠职业标准与团队自律，不盲从上级。'],
+          ['⑥ 强调吸收外部智慧', '兼收并蓄，而非墨守成规排斥外部经验。'],
+        ],
+        visual: 'organic_mech',
+      },
+      {
+        id: 't6-6', ch: 6, page: 'P152–155', title: '组织结构的演变趋势',
+        tag: '4大趋势',
+        mnemonic: '扁柔无虚（含海尔市场链SST）',
+        summary: '20世纪80年代以来，组织结构向扁平化、柔性化、无边界化、虚拟化四大方向演进。',
+        points: [
+          ['扁平化', '减层级、增管理幅度；加快信息传递，降低成本，但加重管理者负荷且依赖员工自律。'],
+          ['柔性化', '发挥非正式组织作用 + 设联络官、临时委员会、协调人员加强横向沟通。'],
+          ['无边界化（韦尔奇）', '淡化/模糊纵向边界、横向边界和外部边界（非绝对消除）。'],
+          ['虚拟化', '电商虚拟组织（阿里）、动态网络型组织（小米），以及海尔市场链SST（索酬、索赔、跳闸）。'],
+        ],
+        visual: 'org_trends',
+      },
+      {
+        id: 't6-7', ch: 6, page: 'P155–158', title: '正式与非正式组织',
+        tag: '对比整合',
+        mnemonic: '目行紧权（4大区别）',
+        summary: '巴纳德提出正式组织3要素（共同目标、协作意愿、信息沟通）；梅奥在霍桑实验中发现非正式组织。',
+        points: [
+          ['4大核心区别', '①目标不同（明确效益 vs 和谐归属） ②行为逻辑不同（规章非人格 vs 情感约定俗成） ③结合紧密度不同（层级分明忌越权 vs 开放发散） ④权威来源不同（职位因素 vs 资历人品）。'],
+          ['积极作用', '满足心理需求、促进水平沟通、增强凝聚力默契、维护有序活动。'],
+          ['消极影响与整合', '可能目标冲突、传播流言、影响投入、挑战正式权威；需吸纳参与、信息共享、正确引导、营造包容文化。'],
+        ],
+        visual: 'formal_informal',
+      },
+
+      // -------- 第7章 人员配备 --------
+      {
+        id: 't7-1', ch: 7, page: 'P166–167', title: '人员配备的任务',
+        tag: '4大任务',
+        mnemonic: '人结潜全（物色人选、发挥结构、开发潜能、全面发展）',
+        summary: '人员配备是现代组织进行人才建设的基础，既包括管理岗位也包括非管理岗位。',
+        points: [
+          ['为组织岗位物色合适人选', '首要任务：经严格考查科学论证找出所需各类人员。'],
+          ['促进组织结构功能的有效发挥', '让不同素质能力的人适配各岗位职责。'],
+          ['充分开发和挖掘人力资源', '实现人尽其才、才尽其用。'],
+          ['促进人的全面和自由的发展', '体现社会主义本质特征，在匹配同时注重培养成长。'],
+        ],
+        visual: 'staffing_tasks',
+      },
+      {
+        id: 't7-2', ch: 7, page: 'P167–168', title: '人员配备的原则',
+        tag: '5大原则',
+        mnemonic: '贤程事量动',
+        summary: '指导选聘、任用与动态调整的五大原则，避免任人唯亲与用非所长。',
+        points: [
+          ['任人唯贤原则', '大公无私、实事求是，重视真才实学。'],
+          ['程序化、规范化原则', '严格遵循科学选拔标准和聘任程序。'],
+          ['因事择人、因材器使原则', '以职位空缺和工作需要出发，按人特点排工作，避免大材小用。'],
+          ['量才使用、用人所长原则', '不求全责备（无完人），发挥长处、规避短处。'],
+          ['动态平衡原则', '环境与人都在变，适时调整实现人与职位动态匹配。'],
+        ],
+        visual: 'staffing_principles',
+      },
+
+      // -------- 第8章 组织文化 --------
+      {
+        id: 't8-1', ch: 8, page: 'P185–187', title: '组织文化的概念',
+        tag: '管理之魂',
+        mnemonic: '共同价值 + 行为准则（文化构件/心理程序）',
+        summary: '组织在长期实践活动中形成的具有本组织特征的文化现象，是全体成员共同接受和共同遵循的价值观念和行为准则。',
+        points: [
+          ['词源与界定', '西方来自拉丁语 cultura（耕种/植物培育）；中国《易经》“观乎人文，以化成天下”。'],
+          ['了解本质的5个途径', '①鉴别价值观/哲学/使命 ②理解组织边界 ③理解权力结构 ④理解工作惯例与规范 ⑤考察奖惩机制。'],
+          ['常见分类维度', '桑南菲尔德（学院/俱乐部/棒球队/堡垒）、科特与赫斯科特（强力/策略合理/灵活适应）、主/亚文化、权力集中度等。'],
+        ],
+        visual: 'culture_concept',
+      },
+      {
+        id: 't8-2', ch: 8, page: 'P189–190', title: '组织文化的特征',
+        tag: '4大特征',
+        mnemonic: '独长塑 + 精系稳融',
+        summary: '组织文化首先具有独特性、长期性和可塑性，此外还具备四大核心特征。',
+        points: [
+          ['精神性', '抽象的意识范畴、群体意识现象，是组织的无形资源/无形资产。'],
+          ['系统性', '非碎片化，由价值观、团队精神、行为规范等要素相互依存构成。'],
+          ['相对稳定性', '不因领导/战略微调而频变，但长期会随时代演变（谨防僵化）。'],
+          ['融合性', '吸纳民族文化与外来优秀文化，实现历史性与时代性统一。'],
+        ],
+        visual: 'culture_features',
+      },
+      {
+        id: 't8-3', ch: 8, page: 'P192–193', title: '组织文化的构成',
+        tag: '互动三层模型',
+        mnemonic: '物载 · 制介 · 精魂',
+        summary: '组织文化由外而内分为表层（物质层）、中层（制度层）、核心层（精神层）三个基本层次，层层递进。',
+        points: [
+          ['物质层（表层/载体）', '可见的“文化构件”：工作流程、语言风格、建筑环境、雕塑、俱乐部等，是精神与制度层的载体。'],
+          ['制度层（中层/中介）', '规范约束行为的规章制度、道德规范、行为准则、组织结构，是精神层向物质层转化的中介。'],
+          ['精神层（核心层/灵魂）', '基本信念、管理哲学、价值标准、敬业精神和职业道德，是组织文化的灵魂和精神支柱。'],
+        ],
+        visual: 'culture_layers',
+      },
+
+      // -------- 第9章 领导的一般理论 --------
+      {
+        id: 't9-1', ch: 9, page: 'P203', title: '领导三要素',
+        tag: '核心公式',
+        mnemonic: 'L = f(领导者, 被领导者, 情境)',
+        summary: '领导是影响他人实现组织目标的过程。领导行为的有效性是领导者、被领导者与所处情境三者交互的复合函数。',
+        points: [
+          ['领导者（主体）', '权威和影响力主要来源（职位权力3种：奖赏/强制/法定；个人权力2种：参照/专家）。'],
+          ['被领导者（客体）', '非被动接受指令，权威确立在于被领导者的接受程度。'],
+          ['情境（内外部环境）', '内部（任务结构、职位权力、工作特征）+ 外部（社会文化背景）。'],
+        ],
+        visual: 'leader_triad',
+      },
+      {
+        id: 't9-2', ch: 9, page: 'P211–213', title: '情境领导模型（SLM）',
+        tag: '互动四象限',
+        mnemonic: 'R1告 · R2推 · R3参 · R4授',
+        summary: '赫塞和布兰查德提出：有效领导取决于领导行为（任务/关系）与下属成熟度（心理+工作成熟度）的动态匹配。',
+        points: [
+          ['R1 不成熟（不愿且不能）', '匹配 S1 告知（高任务、低关系）：明确指令并监督执行。'],
+          ['R2 较不成熟（愿但不能）', '匹配 S2 推销（高任务、高关系）：解释决策并提供支持。'],
+          ['R3 较成熟（能但不愿）', '匹配 S3 参与（低任务、高关系）：让下属参与决策，提供便利支持。'],
+          ['R4 成熟（能且愿）', '匹配 S4 授权（低任务、低关系）：充分信任放手让其独立解决。'],
+        ],
+        visual: 'slm',
+      },
+      {
+        id: 't9-3', ch: 9, page: 'P213–215', title: '领导—成员交换理论（LMX）',
+        tag: '圈内/圈外',
+        mnemonic: '圈内外 · 贡情忠尊 · 发开实',
+        summary: '葛伦等人提出：因时间精力有限，领导者将下属区分为“圈内人”与“圈外人”，形成不同质量的双向交换关系。',
+        points: [
+          ['圈内人 vs 圈外人', '圈内人：关系密切、更多信任资源支持→高忠诚/绩效/满意度；圈外人：较少指导与信息→低满意度和承诺。'],
+          ['四个维度', '①贡献（超职责表现） ②情感（友谊喜欢） ③忠诚（共担责任） ④职业尊重。'],
+          ['关系建立3阶段', '1.角色发现（初始测试） → 2.角色开发（互相投入） → 3.角色实现（稳固信任）。'],
+        ],
+        visual: 'lmx',
+      },
+      {
+        id: 't9-4', ch: 9, page: 'P217–219', title: '费德勒权变领导理论',
+        tag: '互动折线图',
+        mnemonic: '两头任务 · 中间关系（LPC测风格）',
+        summary: '首个综合领导权变模型。费德勒认为领导风格（LPC问卷测得，难以改变）需与情境有利性（3维度组合成8情境）匹配。',
+        points: [
+          ['LPC 问卷分型', '≥64分：关系取向型；≤57分：任务取向型；58~63分：难以明确。'],
+          ['情境有利性3维度', '①领导者—成员关系（最重要：好/差） ②任务结构（其次：结构化/非结构化） ③职位权力（强/弱）。'],
+          ['匹配规律（图9-6）', '在非常有利（1,2,3）或非常不利（8）情境下，任务取向绩效更好；在中等有利（4,5,6,7）情境下，关系取向绩效更好。'],
+        ],
+        visual: 'fiedler',
+      },
+      {
+        id: 't9-5', ch: 9, page: 'P219–221', title: '图9-7 豪斯的路径—目标领导理论',
+        tag: '原图精解',
+        mnemonic: '指支参成 × 下属/环境 → 满意+绩效',
+        summary: '罗伯特·豪斯以期望理论为基础提出：领导者可根据情境灵活改变风格，为下属指明路径、减少障碍并增加报酬。',
+        points: [
+          ['4种领导者行为', '①指示型（明确任务与规则） ②支持型（友好关怀） ③参与型（咨询采纳意见） ④成就导向型（设挑战目标）。'],
+          ['权变因素1：下属特征', '认知能力、知识与经验、独立性、控制点（如内控独立者喜参与型）。'],
+          ['权变因素2：环境因素', '任务结构、正式职权系统、工作相互依赖性、工作多样性（如任务模糊时喜指示型；危险枯燥时喜支持型）。'],
+        ],
+        visual: 'path_goal',
+      },
+
+      // -------- 第10章 激励 --------
+      {
+        id: 't10-1', ch: 10, page: 'P225–226', title: '图10-1 动机性行为的一般过程',
+        tag: '原图动效',
+        mnemonic: '刺需动行目 → 满足/受挫（闭环反馈）',
+        summary: '激励研究的对象是“动机性行为”（在理性意识支配下的活动），呈现“刺激—需要—动机—行为—目标—满足/受挫”循环往复过程。',
+        points: [
+          ['闭环链条', '刺激(诱因)→诱发需要(紧张)→引起动机(消除紧张)→产生行为→达到/未达到目标→满足(积极行为)/受挫(消极行为)→反馈影响下一轮需要。'],
+          ['5大特点', '①自发性 ②目的性 ③持续性 ④可塑性 ⑤因果性。'],
+        ],
+        visual: 'motivated_behavior',
+      },
+      {
+        id: 't10-2', ch: 10, page: 'P226–229', title: '人性假设及其发展',
+        tag: '4阶段演进',
+        mnemonic: '经(X) → 社(霍桑) → 自(Y) → 复(超Y)',
+        summary: '“如何激励人往往取决于如何看待人。”人性假设经历了从单一到复杂权变的四大发展阶段。',
+        points: [
+          ['经济人假设（X理论）', '麦格雷戈总结：人天性懒惰、自利、避责，靠金钱地位和强制惩罚驱动。'],
+          ['社会人假设', '梅奥霍桑实验/人际关系学说：社会需求、归属感与同事关系比物质报酬更重要。'],
+          ['自我实现人假设（Y理论）', '马斯洛/麦格雷戈：人勤奋乐于工作、能自我指导控制、主动寻责、蕴藏巨大潜力。'],
+          ['复杂人假设（超Y理论）', '沙因提出/莫尔斯和洛什发展：人因人因时因境而异，需权变匹配组织形式与控制程度。'],
+        ],
+        visual: 'human_assumptions',
+      },
+      {
+        id: 't10-3', ch: 10, page: 'P230–232', title: '需要层次理论',
+        tag: '互动金字塔',
+        mnemonic: '生安社尊自（低外高内 · 波浪演进）',
+        summary: '马斯洛1943年提出、1954年阐述：人类需要由低到高分五种，低层次基本满足后高层次显现，且以重叠波浪形式演进。',
+        points: [
+          ['低层次（外部满足）', '1.生理需要（衣食住行） 2.安全需要（职业/人身/社保） 3.社交需要（友谊/爱情/归属）。'],
+          ['高层次（内部满足）', '4.尊重需要（成就/名声/地位/晋升） 5.自我实现需要（实现理想抱负、发挥潜能）。'],
+          ['核心激励规律', '未满足的需要才有激励作用；各层次并非绝对消失，而是呈“重叠波浪式”发展（图10-4）。'],
+        ],
+        visual: 'maslow',
+      },
+      {
+        id: 't10-4', ch: 10, page: 'P232–233', title: '双因素理论',
+        tag: '互动滑块',
+        mnemonic: '保消不满（外） · 激增满意（内）',
+        summary: '赫茨伯格1959年调查203名会计师/工程师提出：满意与不满意并非单一直线两端，而是由两类独立因素决定。',
+        points: [
+          ['保健因素（外部环境）', '公司政策制度、技术监督、主管关系、工作条件、薪金、同级/下级关系、个人生活、地位、工作安全性。有→没有不满；无→不满。'],
+          ['激励因素（工作本身）', '成就、认可、工作本身、责任感、发展、提升。有→满意（调动积极性的关键）；无→没有满意。'],
+          ['教材局限提示', '样本仅203人且为专业人士；满意与绩效未必必然相关；两者可相互转化。'],
+        ],
+        visual: 'herzberg',
+      },
+      {
+        id: 't10-5', ch: 10, page: 'P236–237', title: '期望理论',
+        tag: '互动计算器',
+        mnemonic: 'M = V × E（效价 × 期望值）',
+        summary: '弗鲁姆1964年《工作与激励》提出（又称“效价—手段—期望理论”）：只有目标价值高且实现概率大时，激励力才最高。',
+        points: [
+          ['核心公式', 'M（激励力） = V（效价：对目标重视偏好程度） × E（期望值：实现目标的概率判断）。'],
+          ['四种组合', '只有 V(高) × E(高) → M(高)；任一为低，激励力均低。'],
+          ['三层关键关系', '①努力与绩效的关系 ②绩效与奖励的关系 ③奖励与满足的关系。'],
+        ],
+        visual: 'expectancy',
+      },
+
+      // -------- 第11章 沟通 --------
+      {
+        id: 't11-1', ch: 11, page: 'P244–245', title: '沟通的含义',
+        tag: '基础概念',
+        mnemonic: '传 + 理解 · 降模凝润桥',
+        summary: '沟通是信息的传递与理解的过程（在两人或多人间交流事实、思想、意见和情感）。不仅要传出去，还要被对方准确理解！',
+        points: [
+          ['关键辨析', '“理解”不一定要求对方完全接受自己观点，但一定要让对方完全明白发送者的观点与价值。'],
+          ['三大管理功能', '①降低管理模糊性，提高管理效能 ②组织的凝聚剂和润滑剂 ③组织与外部环境建立联系的桥梁。'],
+        ],
+        visual: 'comm_meaning',
+      },
+      {
+        id: 't11-2', ch: 11, page: 'P245–246', title: '图11-1 沟通过程',
+        tag: '互动噪声动画',
+        mnemonic: '发编传接解理反 + 噪声贯穿',
+        summary: '沟通须具备三个基本条件（≥2主体、沟通客体即信息情报、信息载体）。图11-1展示完整的双向闭环与无处不在的“噪声”。',
+        points: [
+          ['发送者端', '思想 → 编码（受技能、态度、知识、文化影响，转换为文字符号/声音/肢体语言）。'],
+          ['通道与接收端', '信息的传递 → 接收 → 解码（受经验知识文化影响） → 理解。'],
+          ['反馈与噪声', '反馈构成双向沟通；噪声是干扰传递和理解的一切因素，存在于沟通过程的各个环节！'],
+        ],
+        visual: 'comm_process',
+      },
+      {
+        id: 't11-3', ch: 11, page: 'P250', title: '有效沟通的标准',
+        tag: '三字诀',
+        mnemonic: '量（足够）· 质（准确）· 时（及时）',
+        summary: '有效沟通是指组织能够克服各种干扰，保证信息交流的可靠性和准确性，衡量标准简洁明了：量、质、时。',
+        points: [
+          ['保证“量”', '传达足够的信息量，避免内容缺失导致误判。'],
+          ['保证“质”', '信息被准确表述与准确理解。'],
+          ['保证“时”', '信息传递及时；过时的信息即使完整准确，价值也大打折扣。'],
+        ],
+        visual: 'comm_standards',
+      },
+      {
+        id: 't11-4', ch: 11, page: 'P252–254', title: '克服沟通障碍',
+        tag: '技巧清单',
+        mnemonic: '倾反认情（75%靠倾听，罗宾斯8步）',
+        summary: '影响有效沟通的障碍包括人际障碍（7种）、组织障碍（2种）和文化障碍，可通过四大技巧系统克服。',
+        points: [
+          ['① 学会积极倾听', '有效沟通约75%取决于倾听，而多数人仅花30%~40%时间倾听！罗宾斯8步骤：目光接触、赞许点头、避免分心、提问、复述、勿打断、少说多听、顺利切换角色。'],
+          ['② 重视反馈', '言语或非言语反馈（如让接收者用自己的话复述），大幅减少误解。'],
+          ['③ 克服认知差异', '站在接收者角度用易懂的词组织信息。'],
+          ['④ 抑制情绪化反应', '情绪失控时最简单办法是“暂停沟通直至恢复平静”。'],
+        ],
+        visual: 'comm_overcome',
+      },
+      {
+        id: 't11-5', ch: 11, page: 'P254–256', title: '冲突的概念与特征',
+        tag: '互动倒U曲线',
+        mnemonic: '客主二程（倒U曲线：低冷中活高乱）',
+        summary: '冲突是相互作用的主体之间存在的不相容的行为或目标（罗宾斯分5阶段）。冲突既有建设性也有破坏性，关键在控制于适度水平。',
+        points: [
+          ['4大基本特征', '①客观性（不可避免） ②主观知觉性（感知到差异即存在） ③二重性（积极+消极，表11-1） ④程度性（图11-4倒U曲线）。'],
+          ['图11-4 冲突水平与绩效', 'A低冲突（破坏性）：冷漠迟钝、缺乏新观念→低绩效；B适度冲突（建设性）：生命力强、自我批评、有创造性→高绩效；C高冲突（破坏性）：分裂混乱、不合作→低绩效。'],
+        ],
+        visual: 'conflict_curve',
+      },
+
+      // -------- 第12章 控制的类型与过程 --------
+      {
+        id: 't12-1', ch: 12, page: 'P264', title: '控制的内涵',
+        tag: '基础概念',
+        mnemonic: '目整监过（衡量与矫正）',
+        summary: '控制是对组织内部的管理活动及其效果进行衡量和矫正，以确保组织的目标以及为此而拟定的计划得以实现。',
+        points: [
+          ['控制具有目的性', '确保各项活动按计划和标准进行，达成特定目标。'],
+          ['控制具有整体性', '3层面：①以系统论统筹整体优化 ②覆盖各层次各部门各阶段 ③全体成员职责而非仅管理者。'],
+          ['通过监督和纠偏实现', '预警或发现偏差→分析原因→采取行动纠偏。'],
+          ['控制是一个过程', '并非一次性行为，而是持续检查、监督、确认、纠偏的动态过程。'],
+        ],
+        visual: 'control_meaning',
+      },
+      {
+        id: 't12-2', ch: 12, page: 'P268–270', title: '控制进程分类（图12-1）',
+        tag: '互动管道图',
+        mnemonic: '前馈(事前防患) · 现场(同步指导) · 反馈(事后纠偏)',
+        summary: '按控制所处进程不同分为三类：前馈控制（输入端）、现场控制（转换过程）、反馈控制（输出端）。',
+        points: [
+          ['前馈控制（事前/预先）', '工作开始前预测防范，防患于未然（如原料检验、岗前培训）；不针对个人易接受，但对信息准确度要求极高。'],
+          ['现场控制（同步/同期）', '活动进行中施控，含“监督”和“指导”两项职能；利于提升自控力，但受管理者精力制约且易形成对立。'],
+          ['反馈控制（事后）', '结果产生后测量分析纠偏；缺点是偏差已产生/滞后，优点是避免下周期再犯、剔除不合格品、总结经验及奖惩依据。'],
+        ],
+        visual: 'control_process',
+      },
+    ];
+
+    // Quiz Bank (12 scenario questions, 1 per chapter)
+    const QUIZ = [
+      { ch: 1, q: '教材第一章指出，在环境迅速多变、呈现动态特征后，取代计划成为管理首要职能的是？', opts: ['组织', '决策', '控制', '创新'], ans: 1, exp: 'P32：环境相对稳定时计划常被视为第一职能；当环境迅速多变时，决策取代计划成为管理的首要职能。' },
+      { ch: 2, q: '泰勒在伯利恒钢铁厂的“装锹实验”发现，每锹装料达到多少磅时工人一天的工作量最高？', opts: ['15.5 磅', '21.5 磅', '25.0 磅', '30.5 磅'], ans: 1, exp: 'P54：泰勒装锹实验表明每锹21.5磅效率最高，并据此设计了8~10种不同铁锹。' },
+      { ch: 3, q: '在表3-1工厂收益矩阵中（成本0.03元、售价0.05元、滞销亏0.01元），按“最小后悔准则”应选哪个产量？', opts: ['0 件', '1000 件', '3000 件', '4000 件'], ans: 2, exp: 'P90：表3-2显示产量3000件时最大机会损失为30元（最小），故最小后悔准则选3000件；等概率准则也选3000件。' },
+      { ch: 4, q: '在“活动方案生成方法”中，哪一种方法采用专家“背靠背”匿名发表意见并经多轮统计反馈逐步统一？', opts: ['头脑风暴法', '5W2H法', '德尔菲法', '强迫联系法'], ans: 2, exp: 'P106：德尔菲法依靠专家背靠背发表意见、多轮反馈；头脑风暴法则是面对面思维共振（10~15人、40~60分钟）。' },
+      { ch: 5, q: '戴明博士提出的 PDCA 循环中，推动整个循环不断上升改进的“关键阶段”是？', opts: ['P 计划', 'D 实施', 'C 检查', 'A 改进'], ans: 3, exp: 'P123：PDCA循环特点为大环套小环、上升式循环、综合性循环，推动循环的关键是 A（改进/Action）阶段。' },
+      { ch: 6, q: '以下哪一项属于“有机式组织”的典型特点（表6-2）？', opts: ['僵化的职务与权限', '基于职位的权力', '信息向高层集中', '水平的沟通与信息传递'], ans: 3, exp: 'P145-146：有机式组织强调知识的专门化、柔性职务权限、信息分散共享、水平沟通、忠诚工作技术及吸收外部智慧。' },
+      { ch: 7, q: '在人员配备中，强调“不求全责备，发挥人的长处、避其短处”的是哪一项原则？', opts: ['任人唯贤原则', '程序化、规范化原则', '量才使用、用人所长原则', '动态平衡原则'], ans: 2, exp: 'P168：量才使用、用人所长原则指出完全意义上的全才不存在，应重点发挥候选人的长处。' },
+      { ch: 8, q: '在组织文化三层构成中，被称作“精神层（核心层）向物质层转化的中介”的是？', opts: ['物质层', '制度层', '精神层', '器物层'], ans: 1, exp: 'P193：物质层是载体（文化构件），制度层是中介，精神层是灵魂和精神支柱。' },
+      { ch: 9, q: '根据费德勒的权变领导理论（图9-6），在“非常有利”和“非常不利”的情境下，哪类领导者绩效更好？', opts: ['关系取向型（高LPC）', '任务取向型（低LPC）', '放任型', '参与型'], ans: 1, exp: 'P219：任务取向型在非常有利或相对不利情境下表现更好；关系取向型在中等有利情境下绩效更好。' },
+      { ch: 10, q: '赫茨伯格的双因素理论中，以下哪一项属于“激励因素”（而非保健因素）？', opts: ['公司政策和制度', '薪金与工作条件', '工作本身与成就感', '与主管和同级的关系'], ans: 2, exp: 'P232-233：成就、认可、工作本身、责任感、发展、提升属于激励因素；政策、薪金、监督、工作条件、人际关系等属于保健因素。' },
+      { ch: 11, q: '研究表明，有效沟通约有多大比例取决于“倾听”？', opts: ['30%~40%', '50%', '75%', '90%'], ans: 2, exp: 'P252：有效沟通约75%取决于倾听，而大多数人仅花30%~40%的时间倾听他人陈述。' },
+      { ch: 12, q: '企业对进厂原材料进行检验、对员工进行岗前培训，属于控制进程分类中的哪一种？', opts: ['前馈控制', '现场控制', '反馈控制', '预算控制'], ans: 0, exp: 'P269：原料检验、岗前培训、事先规章制度均在活动正式开始之前预防偏差，属于前馈控制（事前控制）。' },
+    ];
+
+    const LAB_SHORTCUTS = [
+      { id: 't3-3', icon: '🎲', title: '收益/后悔矩阵', sub: '表3-1 / 3-2 切换准则' },
+      { id: 't4-5', icon: '🌳', title: '决策树计算器', sub: '调概率实时算净收益' },
+      { id: 't5-2', icon: '📅', title: '滚动计划时间轴', sub: '近具体远概略动画' },
+      { id: 't5-4', icon: '♻️', title: 'PDCA 爬坡飞轮', sub: '大环套小环戴明环' },
+      { id: 't6-5', icon: '⚙️', title: '机械 vs 有机切换', sub: '表6-2 六维对比' },
+      { id: 't9-2', icon: '🎯', title: '情境领导匹配器', sub: 'R1~R4 → S1~S4' },
+      { id: 't9-4', icon: '📈', title: '费德勒8情境图', sub: '图9-6 实时匹配' },
+      { id: 't10-5', icon: '⚡', title: '期望理论计算器', sub: 'M = V × E 实时测算' },
+    ];
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT
+    // =========================================================================
+    const STORE_KEY = 'mgmt_palace_mastered_v1';
+    const THEME_KEY = 'mgmt_palace_theme_v1';
+    const NOTES_KEY = 'mgmt_palace_notes_v1';
+
+    let state = {
+      view: 'atlas',
+      activeTopicId: 't1-1',
+      mastered: {},
+      theme: 'dark',
+      // Flashcards
+      flashSub: 'cards',
+      flashFilter: 'all',
+      flashOnlyUnmastered: false,
+      flashOrder: TOPICS.map(t => t.id),
+      flashIdx: 0,
+      flashFlipped: false,
+      // Quiz
+      quizAnswers: {},
+      // Interactive model local states
+      matrixCriterion: 'optimistic',
+      treeP: 0.7,
+      treeBigGood: 100,
+      treeBigBad: -20,
+      treeSmallGood: 40,
+      treeSmallBad: 30,
+      rollYear: 0,
+      orgMode: 'organic',
+      lifecycleIdx: 0,
+      slmR: 1,
+      fiedlerPos: 4, // 0..7
+      hzLevel: 'mid',
+      expV: 80,
+      expE: 75,
+      commNoise: false,
+      conflictLevel: 50,
+      swotCase: 0,
+      notes: {},
+      noteTopicId: null,
+      syncModalOpen: false,
+    };
+
+    try {
+      const saved = localStorage.getItem(STORE_KEY);
+      if (saved) state.mastered = JSON.parse(saved) || {};
+      const savedNotes = localStorage.getItem(NOTES_KEY);
+      if (savedNotes) state.notes = JSON.parse(savedNotes) || {};
+      const t = localStorage.getItem(THEME_KEY);
+      if (t === 'light' || t === 'dark') state.theme = t;
+    } catch (e) {}
+
+    function saveNotes() {
+      try { localStorage.setItem(NOTES_KEY, JSON.stringify(state.notes)); } catch (e) {}
+    }
+
+    function openNoteModal(id) {
+      const t = TOPICS.find(x => x.id === id);
+      if (!t) return;
+      state.noteTopicId = id;
+      const modal = document.getElementById('noteModal');
+      const title = document.getElementById('noteModalTitle');
+      const textarea = document.getElementById('noteTextarea');
+      const preview = document.getElementById('notePreviewWrap');
+      const clearBtn = document.getElementById('noteClearBtn');
+      const existing = (state.notes[id] || '').trim();
+      title.textContent = `${t.title}（PDF ${t.page}）`;
+      textarea.value = existing;
+      if (existing) {
+        preview.textContent = existing;
+        preview.classList.remove('hidden');
+        clearBtn.classList.remove('opacity-40', 'pointer-events-none');
+      } else {
+        preview.textContent = '';
+        preview.classList.add('hidden');
+        clearBtn.classList.add('opacity-40', 'pointer-events-none');
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => textarea.focus(), 40);
+    }
+
+    function closeNoteModal() {
+      const modal = document.getElementById('noteModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      state.noteTopicId = null;
+    }
+
+    function saveNote() {
+      const id = state.noteTopicId;
+      if (!id) return;
+      const val = document.getElementById('noteTextarea').value.trim();
+      if (val) {
+        state.notes[id] = val;
+        showToast('备注已保存');
+      } else {
+        delete state.notes[id];
+        showToast('已清空该考点备注');
+      }
+      saveNotes();
+      closeNoteModal();
+      renderTopicDetail();
+    }
+
+    function openSyncFromNote() {
+      const id = state.noteTopicId;
+      if (id) {
+        const val = document.getElementById('noteTextarea').value.trim();
+        if (val) state.notes[id] = val;
+        else delete state.notes[id];
+        saveNotes();
+        renderTopicDetail();
+      }
+      closeNoteModal();
+      openSyncModal();
+    }
+
+    function getSyncPayload() {
+      return {
+        v: 1,
+        ts: Date.now(),
+        mastered: state.mastered || {},
+        notes: state.notes || {},
+      };
+    }
+
+    function encodeSyncPayload(obj) {
+      const json = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(json);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+    }
+
+    function decodeSyncPayload(raw) {
+      let str = (raw || '').trim();
+      if (!str) throw new Error('请先粘贴同步码或同步链接');
+      // If user pasted a full URL containing #sync=...
+      const m = str.match(/#sync=([A-Za-z0-9\-_]+)/);
+      if (m) str = m[1];
+      // Raw JSON fallback
+      if (str.startsWith('{')) {
+        const parsed = JSON.parse(str);
+        return normalizeSyncPayload(parsed);
+      }
+      // Base64URL decode
+      const b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+      const padded = b64 + '==='.slice((b64.length + 3) % 4);
+      const bin = atob(padded);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const json = new TextDecoder().decode(bytes);
+      return normalizeSyncPayload(JSON.parse(json));
+    }
+
+    function normalizeSyncPayload(data) {
+      if (!data || typeof data !== 'object') throw new Error('同步数据格式不正确');
+      const mastered = (data.mastered && typeof data.mastered === 'object') ? data.mastered : {};
+      const notes = (data.notes && typeof data.notes === 'object') ? data.notes : {};
+      const cleanNotes = {};
+      for (const k of Object.keys(notes)) {
+        if (typeof notes[k] === 'string' && notes[k].trim()) cleanNotes[k] = notes[k].trim();
+      }
+      const cleanMastered = {};
+      for (const k of Object.keys(mastered)) {
+        if (mastered[k]) cleanMastered[k] = true;
+      }
+      return { v: 1, ts: data.ts || Date.now(), mastered: cleanMastered, notes: cleanNotes };
+    }
+
+    function updateSyncStatsBar() {
+      const bar = document.getElementById('syncStatsBar');
+      if (!bar) return;
+      const doneCnt = Object.keys(state.mastered || {}).filter(k => state.mastered[k]).length;
+      const noteCnt = Object.keys(state.notes || {}).filter(k => (state.notes[k] || '').trim()).length;
+      bar.innerHTML = `<span>本机进度：<b class="text-emerald-400">${doneCnt}/${TOPICS.length}</b></span><span>本机备注：<b class="text-amber-400">${noteCnt} 条</b></span><span class="muted">纯本地数据 · 无须登录</span>`;
+    }
+
+    function openSyncModal(prefillCode, bannerText) {
+      state.syncModalOpen = true;
+      updateSyncStatsBar();
+      const banner = document.getElementById('syncLinkBanner');
+      if (bannerText) {
+        banner.textContent = bannerText;
+        banner.classList.remove('hidden');
+      } else {
+        banner.textContent = '';
+        banner.classList.add('hidden');
+      }
+      if (typeof prefillCode === 'string') {
+        document.getElementById('syncCodeInput').value = prefillCode;
+      }
+      const modal = document.getElementById('syncModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSyncModal() {
+      const modal = document.getElementById('syncModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      state.syncModalOpen = false;
+    }
+
+    async function copyTextSafe(text, okMsg) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          showToast(okMsg);
+          return;
+        }
+      } catch (e) {}
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(okMsg);
+      } catch (e) {
+        document.getElementById('syncCodeInput').value = text;
+        showToast('已填入下方输入框，请手动复制');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function copySyncCode() {
+      const code = encodeSyncPayload(getSyncPayload());
+      document.getElementById('syncCodeInput').value = code;
+      copyTextSafe(code, '同步码已复制，可发到其他设备粘贴');
+    }
+
+    function copySyncLink() {
+      const code = encodeSyncPayload(getSyncPayload());
+      const base = location.href.split('#')[0];
+      const url = `${base}#sync=${code}`;
+      copyTextSafe(url, '同步链接已复制，在另一台设备打开即可同步');
+    }
+
+    function exportSyncFile() {
+      const payload = getSyncPayload();
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+      const a = document.createElement('a');
+      const d = new Date();
+      const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+      a.href = URL.createObjectURL(blob);
+      a.download = `management-palace-sync-${stamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      showToast('已导出 JSON 备份文件');
+    }
+
+    function importSyncFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById('syncCodeInput').value = String(reader.result || '').trim();
+        showToast('已读取备份文件，请选择合并或覆盖');
+      };
+      reader.onerror = () => showToast('读取文件失败');
+      reader.readAsText(file, 'utf-8');
+      event.target.value = '';
+    }
+
+    function applySyncImport(mode) {
+      try {
+        const incoming = decodeSyncPayload(document.getElementById('syncCodeInput').value);
+        if (mode === 'overwrite') {
+          state.mastered = { ...incoming.mastered };
+          state.notes = { ...incoming.notes };
+          showToast('已用导入数据覆盖本机进度与备注');
+        } else {
+          state.mastered = { ...state.mastered, ...incoming.mastered };
+          state.notes = { ...state.notes, ...incoming.notes };
+          showToast('已智能合并进度与备注');
+        }
+        saveState();
+        saveNotes();
+        updateSyncStatsBar();
+        if (state.view === 'studio') { renderSidebar(); renderTopicDetail(); }
+        else if (state.view === 'atlas') { renderAtlas(); }
+        else if (state.view === 'flash') { renderFlashCard(); }
+        closeSyncModal();
+      } catch (err) {
+        showToast(err.message || '同步码无效，请检查是否复制完整');
+      }
+    }
+
+    function checkUrlSyncHash() {
+      try {
+        const h = location.hash || '';
+        const m = h.match(/^#sync=([A-Za-z0-9\-_]+)/);
+        if (!m) return;
+        const code = m[1];
+        const parsed = decodeSyncPayload(code);
+        const doneCnt = Object.keys(parsed.mastered).length;
+        const noteCnt = Object.keys(parsed.notes).length;
+        if (history && history.replaceState) {
+          history.replaceState(null, '', location.pathname + location.search);
+        }
+        openSyncModal(code, `检测到同步链接：包含 ${doneCnt} 个已掌握考点、${noteCnt} 条备注。点击下方「智能合并（推荐）」或「覆盖本机」即可完成同步。`);
+      } catch (e) {}
+    }
+
+    function clearNote() {
+      const id = state.noteTopicId;
+      if (!id) return;
+      delete state.notes[id];
+      saveNotes();
+      document.getElementById('noteTextarea').value = '';
+      showToast('已清空该考点备注');
+      closeNoteModal();
+      renderTopicDetail();
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state.mastered)); } catch (e) {}
+      updateProgressUI();
+    }
+
+    function applyTheme() {
+      document.documentElement.classList.toggle('light', state.theme === 'light');
+      document.getElementById('themeToggle').textContent = state.theme === 'light' ? '☀️' : '🌙';
+      try { localStorage.setItem(THEME_KEY, state.theme); } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function getChapter(chId) {
+      return CHAPTERS.find(c => c.id === chId) || CHAPTERS[0];
+    }
+
+    function getTopic(id) {
+      return TOPICS.find(t => t.id === id) || TOPICS[0];
+    }
+
+    function updateProgressUI() {
+      const done = TOPICS.filter(t => state.mastered[t.id]).length;
+      const total = TOPICS.length;
+      document.getElementById('progressText').textContent = `${done}/${total}`;
+      const circ = 56.55;
+      const offset = circ * (1 - done / total);
+      document.getElementById('progressRing').setAttribute('stroke-dashoffset', offset.toFixed(2));
+    }
+
+    // =========================================================================
+    // 4. VIEW SWITCHING
+    // =========================================================================
+    function switchView(view, topicId) {
+      state.view = view;
+      if (topicId) state.activeTopicId = topicId;
+      ['atlas', 'studio', 'flash'].forEach(v => {
+        document.getElementById('view-' + v).classList.toggle('hidden', v !== view);
+      });
+      document.querySelectorAll('.view-btn').forEach(btn => {
+        const active = btn.dataset.view === view;
+        btn.style.background = active ? '#6366f1' : 'transparent';
+        btn.style.color = active ? '#ffffff' : 'var(--text-muted)';
+      });
+      if (view === 'atlas') renderAtlas();
+      if (view === 'studio') { renderStudioSidebar(); renderTopicStage(); }
+      if (view === 'flash') { renderFlashView(); }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 5. ATLAS VIEW (全景星图)
+    // =========================================================================
+    function renderAtlas() {
+      // Build SVG graph
+      const svg = document.getElementById('atlasSvg');
+      const links = [
+        [1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,10],[10,11],[11,12],[12,3]
+      ];
+      let html = `<defs>
+        <filter id="glow"><feGaussianBlur stdDeviation="4" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>`;
+
+      // Background subtle grid rings
+      html += `<ellipse cx="410" cy="245" rx="345" ry="185" fill="none" stroke="rgba(148,163,184,0.12)" stroke-dasharray="4 6"/>`;
+      html += `<ellipse cx="410" cy="245" rx="220" ry="120" fill="none" stroke="rgba(148,163,184,0.10)" stroke-dasharray="3 7"/>`;
+
+      // Part labels
+      const partLabels = [
+        { x: 135, y: 42, text: '第一篇 总论', c: '#818cf8' },
+        { x: 298, y: 42, text: '第二篇 决策', c: '#38bdf8' },
+        { x: 472, y: 42, text: '第三篇 组织', c: '#34d399' },
+        { x: 640, y: 42, text: '第四篇 领导', c: '#fbbf24' },
+        { x: 755, y: 162, text: '第五篇 控制', c: '#fb7185' },
+      ];
+      partLabels.forEach(p => {
+        html += `<text x="${p.x}" y="${p.y}" text-anchor="middle" font-size="11" font-weight="700" fill="${p.c}" opacity="0.9">${p.text}</text>`;
+      });
+
+      // Links
+      links.forEach(([a, b]) => {
+        const ca = getChapter(a), cb = getChapter(b);
+        const isLoop = a === 12 && b === 3;
+        html += isLoop
+          ? `<path d="M ${ca.x} ${ca.y+28} Q 520 485 ${cb.x} ${cb.y+28}" fill="none" stroke="rgba(244,63,94,0.35)" stroke-width="2" class="dash-flow"/>`
+          : `<line x1="${ca.x}" y1="${ca.y}" x2="${cb.x}" y2="${cb.y}" stroke="rgba(148,163,184,0.28)" stroke-width="2"/>`;
+      });
+
+      // Nodes
+      CHAPTERS.forEach(ch => {
+        const chTopics = TOPICS.filter(t => t.ch === ch.id);
+        const done = chTopics.filter(t => state.mastered[t.id]).length;
+        const pct = chTopics.length ? done / chTopics.length : 0;
+        const r = 24 + Math.min(chTopics.length, 7) * 2.2;
+        const circ = 2 * Math.PI * (r + 5);
+        html += `<g class="atlas-node" data-ch="${ch.id}">
+          <circle cx="${ch.x}" cy="${ch.y}" r="${r + 5}" fill="none" stroke="rgba(148,163,184,0.2)" stroke-width="2.5"/>
+          <circle cx="${ch.x}" cy="${ch.y}" r="${r + 5}" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round"
+            stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${(circ * (1 - pct)).toFixed(1)}"
+            transform="rotate(-90 ${ch.x} ${ch.y})"/>
+          <circle class="node-core" cx="${ch.x}" cy="${ch.y}" r="${r}" fill="${ch.color}" fill-opacity="0.22" stroke="${ch.color}" stroke-width="2" filter="url(#glow)"/>
+          <text x="${ch.x}" y="${ch.y - 2}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--text)">${ch.id}章</text>
+          <text x="${ch.x}" y="${ch.y + 13}" text-anchor="middle" font-size="10" fill="var(--text-muted)">${done}/${chTopics.length}</text>
+          <text x="${ch.x}" y="${ch.y + r + 20}" text-anchor="middle" font-size="11" font-weight="600" fill="var(--text)">${ch.title.length > 7 ? ch.title.slice(0, 7) + '…' : ch.title}</text>
+        </g>`;
+      });
+
+      svg.innerHTML = html;
+
+      // Bind atlas node clicks & hover
+      svg.querySelectorAll('.atlas-node').forEach(node => {
+        const chId = Number(node.dataset.ch);
+        const ch = getChapter(chId);
+        const chTopics = TOPICS.filter(t => t.ch === chId);
+        node.addEventListener('mouseenter', () => {
+          document.getElementById('atlasHoverInfo').innerHTML = `
+            <div><span class="font-bold" style="color:${ch.color};">第${ch.id}章 ${ch.title}</span> <span class="muted">（PDF P${ch.page}起 · ${chTopics.length}个重点）</span>
+            <div class="mt-0.5 muted">${chTopics.map(t => t.title).join(' · ')}</div></div>
+            <button class="px-3 py-1 rounded-lg text-white font-medium shrink-0" style="background:${ch.color};" onclick="switchView('studio','${chTopics[0].id}')">进入本章 →</button>`;
+        });
+        node.addEventListener('click', () => switchView('studio', chTopics[0].id));
+      });
+
+      // Right sidebar chapter list
+      const list = document.getElementById('atlasChapterList');
+      list.innerHTML = CHAPTERS.map(ch => {
+        const ts = TOPICS.filter(t => t.ch === ch.id);
+        const done = ts.filter(t => state.mastered[t.id]).length;
+        const pct = Math.round((done / ts.length) * 100);
+        return `<button onclick="switchView('studio','${ts[0].id}')" class="w-full text-left p-2.5 rounded-xl soft-pill hover:border-indigo-400 transition flex items-center gap-3">
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold text-white shrink-0" style="background:${ch.color};">${ch.id}</div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold truncate">${ch.title}</span>
+              <span class="text-[10px] muted shrink-0">P${ch.page}</span>
+            </div>
+            <div class="flex items-center gap-2 mt-1">
+              <div class="flex-1 h-1.5 rounded-full overflow-hidden" style="background:rgba(148,163,184,0.2);">
+                <div class="h-full rounded-full transition-all" style="width:${pct}%;background:${ch.color};"></div>
+              </div>
+              <span class="text-[10px] muted">${done}/${ts.length}</span>
+            </div>
+          </div>
+        </button>`;
+      }).join('');
+
+      // Interactive Lab Shortcuts
+      document.getElementById('labShortcuts').innerHTML = LAB_SHORTCUTS.map(s => `
+        <button onclick="switchView('studio','${s.id}')" class="text-left p-3 rounded-2xl soft-pill card-hover transition flex items-start gap-2.5">
+          <span class="text-xl shrink-0">${s.icon}</span>
+          <div class="min-w-0">
+            <div class="text-xs font-bold truncate">${s.title}</div>
+            <div class="text-[11px] muted mt-0.5 truncate">${s.sub}</div>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 6. GLOBAL SEARCH
+    // =========================================================================
+    function handleSearch(q) {
+      const term = q.trim().toLowerCase();
+      const panel = document.getElementById('atlasSearchResults');
+      if (!term) {
+        panel.classList.add('hidden');
+        panel.innerHTML = '';
+        return;
+      }
+      if (state.view !== 'atlas') switchView('atlas');
+      const matches = TOPICS.filter(t =>
+        t.title.toLowerCase().includes(term) ||
+        t.summary.toLowerCase().includes(term) ||
+        t.mnemonic.toLowerCase().includes(term) ||
+        t.points.some(p => p[0].toLowerCase().includes(term) || p[1].toLowerCase().includes(term))
+      );
+      panel.classList.remove('hidden');
+      if (!matches.length) {
+        panel.innerHTML = `<div class="text-sm muted">未找到包含“${term}”的考点，请换个关键词（如：泰勒、PDCA、期望、冲突、控制）。</div>`;
+        return;
+      }
+      panel.innerHTML = `<div class="flex items-center justify-between mb-3">
+          <div class="text-sm font-bold">搜索“${term}”：找到 ${matches.length} 个重点</div>
+          <button onclick="clearSearch()" class="text-xs text-indigo-400 hover:underline">清除搜索</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          ${matches.map(t => {
+            const ch = getChapter(t.ch);
+            return `<button onclick="switchView('studio','${t.id}')" class="text-left p-3 rounded-xl soft-pill hover:border-indigo-400 transition">
+              <div class="flex items-center justify-between text-[11px] mb-1">
+                <span style="color:${ch.color};" class="font-bold">第${ch.id}章 · ${t.page}</span>
+                <span>${state.mastered[t.id] ? '✅' : '○'}</span>
+              </div>
+              <div class="text-sm font-semibold">${t.title}</div>
+              <div class="text-xs muted mt-1 line-clamp-2">${t.mnemonic}</div>
+            </button>`;
+          }).join('')}
+        </div>`;
+    }
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('searchInputMobile').value = '';
+      handleSearch('');
+    }
+
+    // =========================================================================
+    // 7. STUDIO VIEW (Sidebar + Stage)
+    // =========================================================================
+    function renderStudioSidebar() {
+      const box = document.getElementById('studioSidebar');
+      const activeT = getTopic(state.activeTopicId);
+      box.innerHTML = CHAPTERS.map(ch => {
+        const ts = TOPICS.filter(t => t.ch === ch.id);
+        const isCurrentCh = activeT.ch === ch.id;
+        return `<div class="mb-2">
+          <div class="flex items-center gap-1.5 px-2 py-1 text-[11px] font-bold" style="color:${ch.color};">
+            <span class="w-1.5 h-1.5 rounded-full" style="background:${ch.color};"></span>
+            <span class="truncate">第${ch.id}章 ${ch.title}</span>
+          </div>
+          <div class="space-y-0.5 pl-2">
+            ${ts.map(t => {
+              const active = t.id === state.activeTopicId;
+              const done = !!state.mastered[t.id];
+              return `<button onclick="selectTopic('${t.id}')" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs flex items-center justify-between gap-2 transition ${active ? 'font-bold text-white' : 'hover:bg-slate-500/10'}" style="${active ? 'background:' + ch.color + ';' : ''}">
+                <span class="truncate">${done ? '✓ ' : ''}${t.title}</span>
+                <span class="text-[10px] shrink-0 ${active ? 'opacity-85' : 'dim'}">${t.page.split('–')[0]}</span>
+              </button>`;
+            }).join('')}
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function selectTopic(id) {
+      state.activeTopicId = id;
+      renderStudioSidebar();
+      renderTopicStage();
+      if (window.innerWidth < 1024) {
+        document.getElementById('topicStage').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function toggleMastered(id) {
+      if (state.mastered[id]) {
+        delete state.mastered[id];
+        showToast('已标记为待复习');
+      } else {
+        state.mastered[id] = true;
+        showToast('已掌握！继续保持 🔥');
+      }
+      saveState();
+      if (state.view === 'studio') { renderStudioSidebar(); renderTopicStage(); }
+      if (state.view === 'flash') renderFlashCard();
+    }
+
+    function stepTopic(delta) {
+      const idx = TOPICS.findIndex(t => t.id === state.activeTopicId);
+      const next = (idx + delta + TOPICS.length) % TOPICS.length;
+      selectTopic(TOPICS[next].id);
+    }
+
+    function renderTopicStage() {
+      const t = getTopic(state.activeTopicId);
+      const ch = getChapter(t.ch);
+      const idx = TOPICS.findIndex(x => x.id === t.id);
+      const done = !!state.mastered[t.id];
+
+      const stage = document.getElementById('topicStage');
+      stage.innerHTML = `
+        <!-- Header Card -->
+        <div class="card rounded-3xl p-5 sm:p-6 relative overflow-hidden">
+          <div class="absolute -right-10 -top-10 w-40 h-40 rounded-full opacity-15 blur-2xl" style="background:${ch.color};"></div>
+          <div class="relative flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2 text-xs mb-2">
+                <span class="px-2.5 py-0.5 rounded-full font-bold text-white" style="background:${ch.color};">第${ch.id}章 · ${ch.title}</span>
+                <span class="px-2.5 py-0.5 rounded-full soft-pill font-medium">PDF ${t.page}</span>
+                <span class="px-2.5 py-0.5 rounded-full soft-pill">${t.tag}</span>
+                <span class="muted">${idx + 1} / ${TOPICS.length}</span>
+              </div>
+              <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">${t.title}</h2>
+              <p class="text-sm muted mt-2 max-w-3xl leading-relaxed">${t.summary}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button onclick="toggleMastered('${t.id}')" class="px-4 py-2 rounded-xl text-xs font-bold transition shrink-0 ${done ? 'bg-emerald-600 text-white' : 'soft-pill hover:border-emerald-400'}">
+                ${done ? '✅ 已掌握' : '○ 标记已掌握'}
+              </button>
+              <button onclick="openNoteModal('${t.id}')" class="px-4 py-2 rounded-xl text-xs font-bold transition shrink-0 ${state.notes[t.id] ? 'border border-amber-400/60 text-amber-400' : 'soft-pill hover:border-amber-400'}" style="${state.notes[t.id] ? 'background:rgba(245,158,11,0.14);' : ''}">
+                ${state.notes[t.id] ? '📝 备注 · 已记' : '📝 备注'}
+              </button>
+            </div>
+          </div>
+          <!-- Mnemonic Bar -->
+          <div class="mt-4 p-3 rounded-2xl flex items-center gap-2.5 text-sm" style="background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.28);">
+            <span class="text-base shrink-0">💡</span>
+            <div><span class="font-bold text-amber-400">速记口诀：</span><span class="font-semibold">${t.mnemonic}</span></div>
+          </div>
+        </div>
+
+        <!-- Interactive Visualization Canvas -->
+        <div class="card rounded-3xl p-4 sm:p-6">
+          <div class="flex items-center justify-between mb-3">
+            <div class="text-xs font-bold uppercase tracking-wider muted">🎨 视觉化记忆图解 / 互动模型</div>
+            <span class="text-[11px] dim">依据教材原图与内容重绘</span>
+          </div>
+          <div id="visualCanvas">${renderVisual(t.visual, ch.color)}</div>
+        </div>
+
+        <!-- Structured Key Points -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          ${t.points.map(([k, v], i) => `
+            <div class="card rounded-2xl p-4 flex gap-3 items-start">
+              <div class="w-6 h-6 rounded-lg text-xs font-bold text-white flex items-center justify-center shrink-0 mt-0.5" style="background:${ch.color};">${i + 1}</div>
+              <div class="min-w-0">
+                <div class="text-sm font-bold">${k}</div>
+                <div class="text-xs muted mt-1 leading-relaxed">${v}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+
+        <!-- Prev / Next Navigation -->
+        <div class="flex items-center justify-between gap-3 pt-1">
+          <button onclick="stepTopic(-1)" class="px-4 py-2.5 rounded-xl soft-pill text-xs sm:text-sm font-medium hover:border-indigo-400 transition">← 上一个考点</button>
+          <button onclick="switchView('atlas')" class="px-3 py-2 rounded-xl text-xs muted hover:underline">返回全景星图</button>
+          <button onclick="stepTopic(1)" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white transition hover:opacity-90" style="background:${ch.color};">下一个考点 →</button>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. BESPOKE VISUALIZATIONS & INTERACTIVE LABS FOR ALL 47 TOPICS
+    // =========================================================================
+    function renderVisual(type, color) {
+      switch (type) {
+        case 'org_features':
+          return `<div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+            <svg viewBox="0 0 360 220" class="w-full max-w-md mx-auto"><defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="${color}"/></marker></defs>
+              <circle cx="180" cy="110" r="95" fill="none" stroke="${color}" stroke-width="2.5" stroke-dasharray="10 6"/>
+              <text x="180" y="28" text-anchor="middle" font-size="11" font-weight="700" fill="${color}">④ 相对明确的界限</text>
+              <circle cx="145" cy="105" r="22" fill="${color}" fill-opacity="0.22" stroke="${color}" stroke-width="2"/>
+              <text x="145" y="110" text-anchor="middle" font-size="11" fill="var(--text)">甲</text>
+              <circle cx="215" cy="105" r="22" fill="${color}" fill-opacity="0.22" stroke="${color}" stroke-width="2"/>
+              <text x="215" y="110" text-anchor="middle" font-size="11" fill="var(--text)">乙</text>
+              <line x1="167" y1="105" x2="193" y2="105" stroke="${color}" stroke-width="2" marker-end="url(#arr)"/>
+              <text x="180" y="150" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">① ≥2名成员协同</text>
+              <rect x="115" y="164" width="130" height="28" rx="14" fill="${color}"/>
+              <text x="180" y="182" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">② 明确共同目标</text>
+              <text x="180" y="65" text-anchor="middle" font-size="11" fill="var(--text-muted)">③ 特殊活动（人+资源）</text>
+            </svg>
+            <div class="space-y-2.5">
+              <div class="p-3 rounded-xl soft-pill"><span class="font-bold text-indigo-400">作动词：</span>管理职能（分工 + 协调）</div>
+              <div class="p-3 rounded-xl soft-pill"><span class="font-bold text-emerald-400">作名词：</span>协同行动的集合体（社会生命 > 自然生命）</div>
+              <div class="p-3 rounded-xl soft-pill"><span class="font-bold text-amber-400">核心本质：</span>组织是特定类群的人与特定资源的特殊结合。</div>
+            </div>
+          </div>`;
+
+        case 'mgmt_flywheel':
+          return `<div class="flex flex-col md:flex-row items-center justify-center gap-6 py-2">
+            <svg viewBox="0 0 320 300" class="w-72 h-auto">
+              <g class="spin-slow" style="transform-origin:160px 150px">
+                <circle cx="160" cy="150" r="110" fill="none" stroke="rgba(148,163,184,0.28)" stroke-width="14" stroke-dasharray="16 10"/>
+              </g>
+              ${['决策','组织','领导','控制','创新'].map((n,i)=>{
+                const ang = (i * 72 - 90) * Math.PI / 180;
+                const x = 160 + 110 * Math.cos(ang);
+                const y = 150 + 110 * Math.sin(ang);
+                const cs = ['#6366f1','#10b981','#f59e0b','#f43f5e','#0ea5e9'];
+                return `<g><circle cx="${x}" cy="${y}" r="28" fill="${cs[i]}" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">${n}</text></g>`;
+              }).join('')}
+              <circle cx="160" cy="150" r="56" fill="var(--bg-card)" stroke="${color}" stroke-width="3"/>
+              <text x="160" y="144" text-anchor="middle" font-size="14" font-weight="800" fill="var(--text)">管理本质</text>
+              <text x="160" y="164" text-anchor="middle" font-size="11" fill="${color}" font-weight="700">协调 · 有效</text>
+            </svg>
+            <div class="grid grid-cols-1 gap-2 max-w-sm text-xs">
+              <div class="p-2.5 rounded-xl soft-pill"><b class="text-indigo-400">1. 决策：</b>选方向（做正确的事，首要职能）</div>
+              <div class="p-2.5 rounded-xl soft-pill"><b class="text-emerald-400">2. 组织：</b>定岗建部，人岗匹配</div>
+              <div class="p-2.5 rounded-xl soft-pill"><b class="text-amber-400">3. 领导：</b>调动积极性，保持高昂士气</div>
+              <div class="p-2.5 rounded-xl soft-pill"><b class="text-rose-400">4. 控制：</b>按标准监督、查偏纠偏</div>
+              <div class="p-2.5 rounded-xl soft-pill"><b class="text-sky-400">5. 创新：</b>破旧立新，实现螺旋上升</div>
+            </div>
+          </div>`;
+
+        case 'globalization':
+          return `<div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div class="p-4 rounded-2xl soft-pill text-center">
+              <div class="text-2xl mb-1">🌍</div>
+              <div class="font-bold text-sm">全球化思考 · 本地化行动</div>
+              <div class="muted mt-1">Think globally, act locally</div>
+            </div>
+            <div class="p-4 rounded-2xl soft-pill">
+              <div class="font-bold text-sm mb-1.5 text-indigo-400">海尔“三个 1/3”战略</div>
+              <div class="flex gap-1 h-7 rounded-lg overflow-hidden text-[10px] font-bold text-white">
+                <div class="flex-1 bg-indigo-500 flex items-center justify-center">国内产销</div>
+                <div class="flex-1 bg-sky-500 flex items-center justify-center">国内产外销</div>
+                <div class="flex-1 bg-emerald-500 flex items-center justify-center">国外产外销</div>
+              </div>
+              <div class="muted mt-2">联想：12.5亿美元收购 IBM PC</div>
+            </div>
+            <div class="p-4 rounded-2xl soft-pill">
+              <div class="font-bold text-sm mb-1.5 text-amber-400">管理者 4 大能力</div>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2 py-1 rounded-lg bg-amber-500/20 text-amber-300">国际商务知识</span>
+                <span class="px-2 py-1 rounded-lg bg-amber-500/20 text-amber-300">文化适应能力</span>
+                <span class="px-2 py-1 rounded-lg bg-amber-500/20 text-amber-300">换位思考能力</span>
+                <span class="px-2 py-1 rounded-lg bg-amber-500/20 text-amber-300">创新能力</span>
+              </div>
+            </div>
+          </div>`;
+
+        case 'taylor':
+          return `<div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div class="p-4 rounded-2xl soft-pill border-t-4 border-indigo-500">
+              <div class="text-lg font-extrabold text-indigo-400">01 改进工作方法</div>
+              <ul class="mt-2 space-y-1.5 muted">
+                <li>• 动作与动素分析，定标准工时</li>
+                <li>• 作业条件标准化（<b>21.5磅</b>装锹实验）</li>
+                <li>• 科学挑选与集中批量培训工人</li>
+              </ul>
+            </div>
+            <div class="p-4 rounded-2xl soft-pill border-t-4 border-amber-500">
+              <div class="text-lg font-extrabold text-amber-400">02 差别计件工资制</div>
+              <div class="mt-2 p-2 rounded-lg" style="background:var(--bg-soft);">
+                <div class="flex justify-between mb-1"><span>未达定额</span><b class="text-rose-400">低工资率</b></div>
+                <div class="flex justify-between"><span>完成/超额</span><b class="text-emerald-400">高工资率</b></div>
+              </div>
+              <div class="muted mt-2">打破旧式“磨洋工”，产量越超额报酬越高。</div>
+            </div>
+            <div class="p-4 rounded-2xl soft-pill border-t-4 border-emerald-500">
+              <div class="text-lg font-extrabold text-emerald-400">03 改进生产组织</div>
+              <ul class="mt-2 space-y-1.5 muted">
+                <li>• 设专门<b>计划部门</b>（计划与执行分开）</li>
+                <li>• <b>职能工长制</b>（8人：4计划 + 4现场）</li>
+                <li>• 高层遵循<b>例外管理</b>原则</li>
+              </ul>
+            </div>
+          </div>`;
+
+        case 'fayol14': {
+          const ps = [
+            ['1 劳动分工','同劳多得有尺度'],['2 权力与责任','权责孪生定奖惩'],['3 纪律','核心是对协定的尊重'],['4 统一指挥','一下属一领导'],
+            ['5 统一领导','一目标一计划'],['6 个人服从整体','克制自私顾大局'],['7 人员报酬','公平激励不过度'],['8 集中','集分权是尺度问题'],
+            ['9 等级制度','可搭“联系板”'],['10 秩序','物各有位人各其位'],['11 公平','善意 + 公道'],['12 人员稳定','尤利管理人员'],
+            ['13 首创精神','主动性与创造性'],['14 人员团结','多口头少书面滥用']
+          ];
+          return `<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-7 gap-2 text-center">
+            ${ps.map(([t,d],i)=>`<div class="p-2.5 rounded-xl soft-pill hover:border-indigo-400 transition">
+              <div class="text-[11px] font-bold" style="color:${i<7?'#818cf8':'#34d399'};">${t}</div>
+              <div class="text-[10px] muted mt-1 leading-tight">${d}</div>
+            </div>`).join('')}
+          </div>
+          <div class="mt-3 text-center text-xs muted">记忆分组：<b>分权纪指领从酬</b>（前7：结构/权责/报酬） + <b>中级序公稳首团</b>（后7：流程/人文/凝聚）</div>`;
+        }
+
+        case 'bpr': {
+          const steps = ['1.观念再造','2.流程再造 (主导)','3.组织再造','4.试点和切换','5.实现愿景目标'];
+          return `<div class="flex flex-wrap items-center justify-center gap-2 py-2">
+            ${steps.map((s,i)=>`<div class="px-3.5 py-3 rounded-2xl text-xs font-bold text-white" style="background:${i===1?'#f43f5e':color};">${s}</div>${i<4?'<span class="muted font-bold">→</span>':''}`).join('')}
+          </div>
+          <div class="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
+            <div class="p-2 rounded-xl soft-pill">📉 <b>成本</b> 大幅降低</div>
+            <div class="p-2 rounded-xl soft-pill">⭐ <b>质量</b> 根本提升</div>
+            <div class="p-2 rounded-xl soft-pill">🤝 <b>服务</b> 围绕客户</div>
+            <div class="p-2 rounded-xl soft-pill">⚡ <b>速度</b> 显著加快</div>
+          </div>`;
+        }
+
+        case 'decision_elements':
+          return `<svg viewBox="0 0 640 160" class="w-full max-w-2xl mx-auto">
+            <circle cx="320" cy="80" r="46" fill="${color}" fill-opacity="0.2" stroke="${color}" stroke-width="2.5"/>
+            <text x="320" y="76" text-anchor="middle" font-size="13" font-weight="800" fill="var(--text)">决策</text>
+            <text x="320" y="94" text-anchor="middle" font-size="10" fill="${color}">做正确的事</text>
+            ${[
+              [90,45,'① 决策主体','核心要素/个人或群体'],
+              [90,118,'② 决策制度','职务职位责权利'],
+              [320,16,'③ 决策方案 (≥2)',''],
+              [550,45,'④ 组织目标','使命→战略→战术→作业'],
+              [550,118,'⑤ 不确定性情境','不可控自然状态']
+            ].map(([x,y,t,s])=>`<rect x="${x-75}" y="${y-20}" width="150" height="40" rx="12" fill="var(--bg-soft)" stroke="var(--border)"/>
+              <text x="${x}" y="${s?y-2:y+4}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">${t}</text>
+              ${s?`<text x="${x}" y="${y+12}" text-anchor="middle" font-size="9.5" fill="var(--text-muted)">${s}</text>`:''}`).join('')}
+          </svg>`;
+
+        case 'decision_types':
+          return `<div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div class="p-4 rounded-2xl soft-pill"><div class="font-bold text-sky-400 mb-2">维度1：环境可控程度</div>
+              <div class="space-y-1.5">
+                <div class="p-2 rounded-lg bg-emerald-500/15">确定型：结果确切可知</div>
+                <div class="p-2 rounded-lg bg-amber-500/15">风险型：可知概率分布</div>
+                <div class="p-2 rounded-lg bg-rose-500/15">不确定型：难估计（最常见）</div>
+              </div></div>
+            <div class="p-4 rounded-2xl soft-pill"><div class="font-bold text-indigo-400 mb-2">维度2：决策问题性质</div>
+              <div class="space-y-1.5">
+                <div class="p-2 rounded-lg bg-indigo-500/15">程序化：例行、重复、有规则</div>
+                <div class="p-2 rounded-lg bg-purple-500/15">非程序化：例外、非结构、重大</div>
+              </div></div>
+            <div class="p-4 rounded-2xl soft-pill"><div class="font-bold text-emerald-400 mb-2">维度3：决策主体</div>
+              <div class="space-y-1.5">
+                <div class="p-2 rounded-lg bg-sky-500/15">个体决策：速度效率高</div>
+                <div class="p-2 rounded-lg bg-emerald-500/15">群体决策：集思广益/易认同，但耗时长易偏离</div>
+              </div></div>
+          </div>`;
+
+        case 'decision_matrix': {
+          const rows = [
+            [0,   [0, 0, 0, 0, 0],         [0, 20, 40, 60, 80],   80, 0],
+            [1000,[-10, 20, 20, 20, 20],   [10, 0, 20, 40, 60],   60, 14],
+            [2000,[-20, 10, 40, 40, 40],   [20, 10, 0, 20, 40],   40, 22],
+            [3000,[-30, 0, 30, 60, 60],    [30, 20, 10, 0, 20],   30, 24],
+            [4000,[-40, -10, 20, 50, 80],  [40, 30, 20, 10, 0],   40, 20],
+          ];
+          const crit = state.matrixCriterion;
+          const isRegret = crit === 'regret';
+          const bestIdx = crit === 'optimistic' ? 4 : crit === 'pessimistic' ? 0 : 3;
+          const explain = {
+            optimistic: '乐观准则（大中取大）：各行最大值分别为 0, 20, 40, 60, 80 → 选 <b>产量4000件（+80元）</b>',
+            pessimistic: '悲观准则（小中取大）：各行最小值分别为 0, -10, -20, -30, -40 → 选 <b>产量0件（0元）</b>',
+            equal: '等概率准则（Laplace）：各行平均值分别为 0, 14, 22, 24, 20 → 选 <b>产量3000件（均值24元）</b>',
+            regret: '最小后悔准则（表3-2）：各行最大机会损失分别为 80, 60, 40, 30, 40 → 选 <b>产量3000件（最小最大损失30元）</b>',
+          }[crit];
+          return `<div class="space-y-3">
+            <div class="flex flex-wrap gap-2">
+              ${[['optimistic','乐观准则'],['pessimistic','悲观准则'],['equal','等概率准则'],['regret','最小后悔准则 (表3-2)']].map(([k,l])=>
+                `<button onclick="state.matrixCriterion='${k}';renderTopicStage();" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition ${crit===k?'bg-sky-500 text-white':'soft-pill'}">${l}</button>`
+              ).join('')}
+            </div>
+            <div class="overflow-x-auto">
+              <table class="study-table">
+                <thead><tr><th>产量 Q \\ 销量 S</th><th>0件</th><th>1000件</th><th>2000件</th><th>3000件</th><th>4000件</th><th>${isRegret?'最大机会损失':crit==='equal'?'期望均值':crit==='optimistic'?'行最大值':'行最小值'}</th></tr></thead>
+                <tbody>
+                  ${rows.map((r,i)=>{
+                    const vals = isRegret ? r[2] : r[1];
+                    const stat = isRegret ? r[3] : crit==='equal' ? r[4] : crit==='optimistic' ? Math.max(...r[1]) : Math.min(...r[1]);
+                    const hi = i === bestIdx;
+                    return `<tr style="${hi?'background:rgba(14,165,233,0.18);font-weight:700;':''}">
+                      <td>${r[0]} 件 ${hi?'⭐':''}</td>${vals.map(v=>`<td>${v}</td>`).join('')}
+                      <td style="${hi?'color:#38bdf8;':''}">${stat}</td>
+                    </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+            <div class="p-3 rounded-xl text-xs" style="background:rgba(14,165,233,0.12);border:1px solid rgba(14,165,233,0.3);">${explain}</div>
+          </div>`;
+        }
+
+        case 'env_rings':
+          return `<svg viewBox="0 0 460 280" class="w-full max-w-lg mx-auto">
+            <circle cx="230" cy="140" r="128" fill="rgba(56,189,248,0.08)" stroke="#38bdf8" stroke-width="2"/>
+            <circle cx="230" cy="140" r="84" fill="rgba(16,185,129,0.10)" stroke="#10b981" stroke-width="2"/>
+            <circle cx="230" cy="140" r="44" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="2"/>
+            <text x="230" y="34" text-anchor="middle" font-size="11" font-weight="800" fill="#38bdf8">一般 / 宏观环境</text>
+            <text x="122" y="100" text-anchor="middle" font-size="10" fill="var(--text)">经济</text>
+            <text x="338" y="100" text-anchor="middle" font-size="10" fill="var(--text)">技术</text>
+            <text x="126" y="190" text-anchor="middle" font-size="10" fill="var(--text)">社会</text>
+            <text x="332" y="190" text-anchor="middle" font-size="10" fill="var(--text)">自然资源</text>
+            <text x="230" y="254" text-anchor="middle" font-size="10" fill="var(--text)">政治法律</text>
+            <text x="230" y="76" text-anchor="middle" font-size="10" font-weight="700" fill="#34d399">具体/微观环境</text>
+            <text x="230" y="208" text-anchor="middle" font-size="9" fill="var(--text-muted)">顾客·供应商·竞争者·管制·盟友</text>
+            <text x="230" y="137" text-anchor="middle" font-size="10" font-weight="800" fill="#fbbf24">内部环境</text>
+            <text x="230" y="153" text-anchor="middle" font-size="9.5" fill="var(--text)">物质 · 文化</text>
+          </svg>`;
+
+        case 'pest':
+          return `<div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-center text-xs">
+            ${[['P','政治与法律','#f43f5e','环保/社保/反不正当竞争/产业政策'],
+               ['E','经济环境','#f59e0b','增长率/财政/汇率/利率/通胀'],
+               ['S','社会与文化','#10b981','环保意识/消费与工作观念 (+人口)'],
+               ['T','技术环境','#38bdf8','高新技术/工艺/基础研究突破']].map(([l,n,c,d])=>
+              `<div class="p-4 rounded-2xl soft-pill border-t-4" style="border-top-color:${c};">
+                <div class="text-3xl font-black" style="color:${c};">${l}</div>
+                <div class="font-bold mt-1">${n}</div>
+                <div class="muted mt-1.5 leading-relaxed">${d}</div>
+              </div>`).join('')}
+          </div>`;
+
+        case 'swot': {
+          const cases = [
+            { name: '新能源车企案例', s:'电池技术领先', w:'海外渠道薄弱', o:'全球绿色补贴', t:'传统车企降价' },
+            { name: '考研复习规划（你！）', s:'重点目录清晰', w:'记忆易混淆', o:'可视化学习工具', t:'时间紧任务重' }
+          ];
+          const c = cases[state.swotCase];
+          return `<div class="space-y-3">
+            <div class="flex gap-2">
+              ${cases.map((x,i)=>`<button onclick="state.swotCase=${i};renderTopicStage();" class="px-3 py-1 rounded-xl text-xs font-semibold ${state.swotCase===i?'bg-indigo-500 text-white':'soft-pill'}">${x.name}</button>`).join('')}
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-xs">
+              <div class="p-4 rounded-2xl" style="background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.35);">
+                <div class="font-black text-emerald-400 text-sm">S 优势 (内部)</div>
+                <div class="mt-1">${c.s}</div>
+              </div>
+              <div class="p-4 rounded-2xl" style="background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.35);">
+                <div class="font-black text-amber-400 text-sm">W 劣势 (内部)</div>
+                <div class="mt-1">${c.w}</div>
+              </div>
+              <div class="p-4 rounded-2xl" style="background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.35);">
+                <div class="font-black text-sky-400 text-sm">O 机会 (外部)</div>
+                <div class="mt-1">${c.o}</div>
+              </div>
+              <div class="p-4 rounded-2xl" style="background:rgba(244,63,94,.12);border:1px solid rgba(244,63,94,.35);">
+                <div class="font-black text-rose-400 text-sm">T 威胁 (外部)</div>
+                <div class="mt-1">${c.t}</div>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-[11px]">
+              <div class="p-2 rounded-xl soft-pill"><b>SO 增长型</b><div class="muted">用优势抓机会</div></div>
+              <div class="p-2 rounded-xl soft-pill"><b>WO 扭转型</b><div class="muted">借机会补短板</div></div>
+              <div class="p-2 rounded-xl soft-pill"><b>ST 多元型</b><div class="muted">用优势抗威胁</div></div>
+              <div class="p-2 rounded-xl soft-pill"><b>WT 防御型</b><div class="muted">避劣势防威胁</div></div>
+            </div>
+          </div>`;
+        }
+
+        case 'gen_methods':
+          return `<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+            <div class="p-4 rounded-2xl soft-pill"><div class="font-bold text-indigo-400 text-sm">5W2H 法</div><div class="muted mt-1.5">Why / What / Where / When / Who / How / How much（美军兵器修理部首创）</div></div>
+            <div class="p-4 rounded-2xl soft-pill"><div class="font-bold text-sky-400 text-sm">头脑风暴法</div><div class="muted mt-1.5">面对面思维共振；<b>10~15人</b>，<b>40~60分钟</b>为佳</div></div>
+            <div class="p-4 rounded-2xl soft-pill"><div class="font-bold text-emerald-400 text-sm">德尔菲法</div><div class="muted mt-1.5">兰德公司；<b>背靠背匿名</b>，多轮反馈逐步统一</div></div>
+            <div class="p-4 rounded-2xl soft-pill"><div class="font-bold text-amber-400 text-sm">强迫联系法</div><div class="muted mt-1.5">固定目标 + 随机无关观点强行关联激创意</div></div>
+          </div>`;
+
+        case 'decision_tree': {
+          const p = state.treeP;
+          const q = +(1 - p).toFixed(2);
+          const ev1 = +(state.treeBigGood * p + state.treeBigBad * q).toFixed(1);
+          const ev2 = +(state.treeSmallGood * p + state.treeSmallBad * q).toFixed(1);
+          const net1 = +(ev1 - 30).toFixed(1);
+          const net2 = +(ev2 - 20).toFixed(1);
+          const pickBig = net1 >= net2;
+          return `<div class="space-y-4">
+            <div class="flex flex-wrap items-center gap-4 text-xs">
+              <label class="flex items-center gap-2">销路好概率 P₁: <b class="text-sky-400">${p.toFixed(2)}</b>
+                <input type="range" min="0" max="1" step="0.05" value="${p}" oninput="state.treeP=Number(this.value);renderTopicStage();" class="w-36"/>
+              </label>
+              <span>销路差概率 P₂: <b class="text-rose-400">${q.toFixed(2)}</b></span>
+              <button onclick="state.treeP=0.7;renderTopicStage();" class="px-2.5 py-1 rounded-lg soft-pill hover:border-sky-400">还原原题 (0.7)</button>
+            </div>
+            <svg viewBox="0 0 640 240" class="w-full max-w-2xl mx-auto">
+              <!-- Root Decision Box -->
+              <rect x="28" y="102" width="32" height="32" fill="${color}" stroke="#fff" stroke-width="2"/>
+              <text x="44" y="152" text-anchor="middle" font-size="10" fill="var(--text-muted)">决策点</text>
+              <!-- Branch 1: Big Plant -->
+              <line x1="60" y1="110" x2="210" y2="62" stroke="${pickBig?'#10b981':'#64748b'}" stroke-width="${pickBig?3.5:2}"/>
+              ${!pickBig?`<text x="128" y="88" font-size="18" font-weight="900" fill="#f43f5e">⫽</text>`:''}
+              <text x="135" y="75" font-size="11" fill="var(--text)">建大厂 (-30万)</text>
+              <circle cx="226" cy="62" r="16" fill="var(--bg-card)" stroke="#38bdf8" stroke-width="2.5"/>
+              <text x="226" y="66" text-anchor="middle" font-size="12" font-weight="800" fill="var(--text)">①</text>
+              <text x="226" y="36" text-anchor="middle" font-size="11" font-weight="700" fill="#38bdf8">期望 ${ev1}万 | 净 ${net1}万</text>
+              <line x1="242" y1="54" x2="430" y2="28" stroke="rgba(148,163,184,0.5)" stroke-width="1.8"/>
+              <text x="335" y="35" text-anchor="middle" font-size="10" fill="var(--text-muted)">好 P₁=${p.toFixed(2)}</text>
+              <text x="440" y="32" font-size="11" font-weight="700" fill="#10b981">100 万元</text>
+              <line x1="242" y1="70" x2="430" y2="95" stroke="rgba(148,163,184,0.5)" stroke-width="1.8"/>
+              <text x="335" y="92" text-anchor="middle" font-size="10" fill="var(--text-muted)">差 P₂=${q.toFixed(2)}</text>
+              <text x="440" y="99" font-size="11" font-weight="700" fill="#f43f5e">-20 万元</text>
+
+              <!-- Branch 2: Small Plant -->
+              <line x1="60" y1="126" x2="210" y2="178" stroke="${!pickBig?'#10b981':'#64748b'}" stroke-width="${!pickBig?3.5:2}"/>
+              ${pickBig?`<text x="128" y="160" font-size="18" font-weight="900" fill="#f43f5e">⫽</text>`:''}
+              <text x="132" y="172" font-size="11" fill="var(--text)">建小厂 (-20万)</text>
+              <circle cx="226" cy="178" r="16" fill="var(--bg-card)" stroke="#f59e0b" stroke-width="2.5"/>
+              <text x="226" y="182" text-anchor="middle" font-size="12" font-weight="800" fill="var(--text)">②</text>
+              <text x="226" y="212" text-anchor="middle" font-size="11" font-weight="700" fill="#f59e0b">期望 ${ev2}万 | 净 ${net2}万</text>
+              <line x1="242" y1="170" x2="430" y2="145" stroke="rgba(148,163,184,0.5)" stroke-width="1.8"/>
+              <text x="335" y="152" text-anchor="middle" font-size="10" fill="var(--text-muted)">好 P₁=${p.toFixed(2)}</text>
+              <text x="440" y="149" font-size="11" font-weight="700" fill="#10b981">40 万元</text>
+              <line x1="242" y1="186" x2="430" y2="212" stroke="rgba(148,163,184,0.5)" stroke-width="1.8"/>
+              <text x="335" y="209" text-anchor="middle" font-size="10" fill="var(--text-muted)">差 P₂=${q.toFixed(2)}</text>
+              <text x="440" y="216" font-size="11" font-weight="700" fill="#34d399">30 万元</text>
+
+              <rect x="515" y="96" width="110" height="44" rx="12" fill="${pickBig?'#10b981':'#f59e0b'}"/>
+              <text x="570" y="116" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">最优选择</text>
+              <text x="570" y="131" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${pickBig?'建大厂 ('+net1+'万)':'建小厂 ('+net2+'万)'}</text>
+            </svg>
+          </div>`;
+        }
+
+        case 'plan_types':
+          return `<div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div class="p-4 rounded-2xl soft-pill space-y-1.5">
+              <div class="font-bold text-sky-400">按范围与影响时间</div>
+              <div class="p-2 rounded-lg bg-sky-500/20"><b>战略计划</b> · 高层 · 抽象概括</div>
+              <div class="p-2 rounded-lg bg-sky-500/12"><b>战术计划</b> · 中层 · 具体操作</div>
+              <div class="p-2 rounded-lg bg-sky-500/8"><b>作业计划</b> · 基层 · 命令刚性</div>
+            </div>
+            <div class="p-4 rounded-2xl soft-pill space-y-1.5">
+              <div class="font-bold text-emerald-400">按时间跨度长短</div>
+              <div class="p-2 rounded-lg bg-emerald-500/20"><b>长期计划</b> · 5年以上（纲领）</div>
+              <div class="p-2 rounded-lg bg-emerald-500/12"><b>中期计划</b> · 1~5年（可执行）</div>
+              <div class="p-2 rounded-lg bg-emerald-500/8"><b>短期计划</b> · 1年以内（最细）</div>
+            </div>
+            <div class="p-4 rounded-2xl soft-pill space-y-1.5">
+              <div class="font-bold text-amber-400">按涉及内容</div>
+              <div class="p-2 rounded-lg bg-amber-500/20"><b>综合计划</b> · 多部门总体</div>
+              <div class="p-2 rounded-lg bg-amber-500/12"><b>专业计划</b> · 单一职能</div>
+              <div class="p-2 rounded-lg bg-amber-500/8"><b>项目计划</b> · 特定一次性任务</div>
+            </div>
+          </div>`;
+
+        case 'rolling_plan': {
+          const y = 2026 + state.rollYear;
+          return `<div class="space-y-3">
+            <div class="flex items-center justify-between flex-wrap gap-2 text-xs">
+              <span>当前执行窗口：<b>${y}–${y+4} 年五年滚动计划</b>（近具体、远概略）</span>
+              <div class="flex gap-2">
+                <button onclick="state.rollYear=(state.rollYear+1)%4;renderTopicStage();" class="px-3 py-1 rounded-xl bg-sky-500 text-white font-semibold hover:bg-sky-600 transition">⏩ 滚动到下一年</button>
+                <button onclick="state.rollYear=0;renderTopicStage();" class="px-2.5 py-1 rounded-xl soft-pill">复位</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-5 gap-2 text-center text-xs">
+              ${[0,1,2,3,4].map(i=>{
+                const detail = i === 0 ? ['具体执行','rgba(16,185,129,0.28)','#34d399'] :
+                               i === 1 ? ['较具体','rgba(56,189,248,0.22)','#38bdf8'] :
+                               ['概略规划','rgba(148,163,184,0.16)','var(--text-muted)'];
+                return `<div class="p-3 rounded-2xl border" style="background:${detail[1]};border-color:var(--border);">
+                  <div class="font-bold text-sm">${y + i}年</div>
+                  <div class="mt-1 font-semibold" style="color:${detail[2]};">${detail[0]}</div>
+                  <div class="mt-2 h-2 rounded-full overflow-hidden" style="background:rgba(0,0,0,0.15);">
+                    <div class="h-full rounded-full" style="width:${i===0?100:i===1?65:30}%;background:${detail[2]};"></div>
+                  </div>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>`;
+        }
+
+        case 'mbo':
+          return `<div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs text-center">
+            <div class="p-4 rounded-2xl soft-pill border-b-4 border-indigo-500">
+              <div class="font-bold text-sm text-indigo-400">第一阶段</div>
+              <div class="font-semibold mt-1">目标制定与展开</div>
+              <div class="muted mt-1.5">调查研究 · 层层展开（责任书）· 定责授权</div>
+            </div>
+            <div class="p-4 rounded-2xl soft-pill border-b-4 border-sky-500">
+              <div class="font-bold text-sm text-sky-400">第二阶段</div>
+              <div class="font-semibold mt-1">目标实施</div>
+              <div class="muted mt-1.5">咨询指导 · 跟踪检查 · 协调平衡（自我控制）</div>
+            </div>
+            <div class="p-4 rounded-2xl soft-pill border-b-4 border-emerald-500">
+              <div class="font-bold text-sm text-emerald-400">第三阶段</div>
+              <div class="font-semibold mt-1">成果评价</div>
+              <div class="muted mt-1.5">评价工作 · 实施奖惩 · 总结经验教训</div>
+            </div>
+          </div>`;
+
+        case 'pdca':
+          return `<div class="flex flex-col md:flex-row items-center justify-center gap-6 py-2">
+            <svg viewBox="0 0 380 220" class="w-full max-w-md">
+              <line x1="30" y1="190" x2="355" y2="55" stroke="rgba(16,185,129,0.55)" stroke-width="3" class="dash-flow"/>
+              <text x="155" y="102" font-size="11" font-weight="700" fill="#34d399" transform="rotate(-23 155 102)">质量螺旋上升 ↗</text>
+              ${[[90,165,'#6366f1'],[195,122,'#0ea5e9'],[300,78,'#10b981']].map(([cx,cy,c],i)=>`
+                <g>
+                  <circle cx="${cx}" cy="${cy}" r="36" fill="var(--bg-card)" stroke="${c}" stroke-width="3"/>
+                  <line x1="${cx-36}" y1="${cy}" x2="${cx+36}" y2="${cy}" stroke="${c}" stroke-opacity="0.45"/>
+                  <line x1="${cx}" y1="${cy-36}" x2="${cx}" y2="${cy+36}" stroke="${c}" stroke-opacity="0.45"/>
+                  <text x="${cx-14}" y="${cy-10}" font-size="12" font-weight="800" fill="#fbbf24">A</text>
+                  <text x="${cx+8}" y="${cy-10}" font-size="12" font-weight="800" fill="var(--text)">P</text>
+                  <text x="${cx-14}" y="${cy+20}" font-size="12" font-weight="800" fill="var(--text)">C</text>
+                  <text x="${cx+8}" y="${cy+20}" font-size="12" font-weight="800" fill="var(--text)">D</text>
+                  <text x="${cx}" y="${cy+52}" text-anchor="middle" font-size="10" fill="var(--text-muted)">第${i+1}次循环</text>
+                </g>
+              `).join('')}
+            </svg>
+            <div class="space-y-2 text-xs max-w-xs">
+              <div class="p-2.5 rounded-xl soft-pill"><b>P 计划：</b>分析现状、定目标措施</div>
+              <div class="p-2.5 rounded-xl soft-pill"><b>D 实施：</b>执行行动计划并收集数据</div>
+              <div class="p-2.5 rounded-xl soft-pill"><b>C 检查：</b>对照目标检查效果找差距</div>
+              <div class="p-2.5 rounded-xl border border-amber-400/60" style="background:rgba(245,158,11,0.12);"><b class="text-amber-400">A 改进（关键！）：</b>标准化成功经验，遗留问题转入下轮</div>
+            </div>
+          </div>`;
+
+        case 'org_design_tasks':
+          return `<div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 rounded-2xl border" style="background:rgba(16,185,129,0.1);border-color:rgba(16,185,129,0.35);">
+              <div class="font-bold text-sm text-emerald-400 mb-2">🏛️ 静态：组织结构设计</div>
+              <div class="flex flex-wrap gap-2">
+                <span class="px-3 py-1.5 rounded-xl soft-pill font-semibold">1. 职能设计</span>
+                <span class="px-3 py-1.5 rounded-xl soft-pill font-semibold">2. 部门设计</span>
+                <span class="px-3 py-1.5 rounded-xl soft-pill font-semibold">3. 层级设计</span>
+              </div>
+            </div>
+            <div class="p-4 rounded-2xl border" style="background:rgba(99,102,241,0.1);border-color:rgba(99,102,241,0.35);">
+              <div class="font-bold text-sm text-indigo-400 mb-2">⚡ 动态：运行制度设计</div>
+              <div class="flex flex-wrap gap-2">
+                <span class="px-3 py-1.5 rounded-xl soft-pill font-semibold">1. 沟通系统设计</span>
+                <span class="px-3 py-1.5 rounded-xl soft-pill font-semibold">2. 管理规范设计</span>
+                <span class="px-3 py-1.5 rounded-xl soft-pill font-semibold">3. 激励设计</span>
+              </div>
+            </div>
+          </div>`;
+
+        case 'lifecycle': {
+          const stages = [
+            ['生成阶段','创造性','领导力风险','结构简单、高度集权于创始人'],
+            ['成长阶段','决策方向','各自为政风险','规模速扩，向有机结构转变并授权'],
+            ['成熟阶段','授权','控制风险','层级规范完善，创新受科层限制'],
+            ['衰退阶段','协调','繁文缛节风险','机构臃肿、效率低下（大企业病）'],
+            ['再生阶段','合作','人才枯竭风险','扁平化、矩阵制、流程再造谋新生']
+          ];
+          const s = stages[state.lifecycleIdx];
+          return `<div class="space-y-3">
+            <div class="flex flex-wrap gap-2">
+              ${stages.map((st,i)=>`<button onclick="state.lifecycleIdx=${i};renderTopicStage();" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${state.lifecycleIdx===i?'bg-emerald-500 text-white':'soft-pill'}">${i+1}. ${st[0]}</button>`).join('')}
+            </div>
+            <div class="p-4 rounded-2xl soft-pill grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div><span class="muted">成长动力：</span><div class="text-sm font-bold text-emerald-400 mt-0.5">${s[1]}</div></div>
+              <div><span class="muted">核心风险：</span><div class="text-sm font-bold text-rose-400 mt-0.5">${s[2]}</div></div>
+              <div><span class="muted">阶段特征：</span><div class="mt-0.5">${s[3]}</div></div>
+            </div>
+          </div>`;
+        }
+
+        case 'org_principles':
+          return `<div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-xs">
+            ${[['目标一致','含统一指挥'],['分工协作','重系统协调'],['有效幅度','与层级反比'],['权责对等','拒有权无责'],['柔性经济','精干+弹性']].map(([a,b])=>
+              `<div class="p-3.5 rounded-2xl soft-pill"><div class="font-bold text-emerald-400">${a}</div><div class="muted mt-1 text-[11px]">${b}</div></div>`).join('')}
+          </div>`;
+
+        case 'org_structure_concept':
+          return `<div class="flex flex-wrap items-center justify-center gap-3 text-xs">
+            <div class="p-3.5 rounded-2xl soft-pill text-center"><b>1. 工作分解</b><div class="muted mt-0.5">横向分解 + 纵向分解</div></div>
+            <span class="muted font-bold">→</span>
+            <div class="p-3.5 rounded-2xl soft-pill text-center"><b>2. 任务组合</b><div class="muted mt-0.5">职能 / 产品 / 区域部门化</div></div>
+            <span class="muted font-bold">→</span>
+            <div class="p-3.5 rounded-2xl soft-pill text-center"><b>3. 组织协调</b><div class="muted mt-0.5">职权分配 / 跨职能小组</div></div>
+          </div>`;
+
+        case 'organic_mech': {
+          const isOrg = state.orgMode === 'organic';
+          const pairs = [
+            ['专门化依据','基于职能的高度专门化','基于知识与经验的专门化'],
+            ['职务与权限','僵化的职务与权限','柔性的职务与权限'],
+            ['权力基础','基于职位的权力','基于专业知识的权力'],
+            ['信息分布','信息向高层集中','信息的分散与共享'],
+            ['沟通方式','垂直的指挥与信息传递','水平的沟通与信息传递'],
+            ['忠诚对象','对组织忠诚、服从上级','对工作和技术的忠诚'],
+            ['外部知识','强调企业固有知识','强调吸收外部智慧'],
+          ];
+          return `<div class="space-y-3">
+            <div class="flex items-center gap-2">
+              <button onclick="state.orgMode='organic';renderTopicStage();" class="px-3.5 py-1.5 rounded-xl text-xs font-bold ${isOrg?'bg-emerald-500 text-white':'soft-pill'}">🌿 有机式组织（重点）</button>
+              <button onclick="state.orgMode='mech';renderTopicStage();" class="px-3.5 py-1.5 rounded-xl text-xs font-bold ${!isOrg?'bg-slate-600 text-white':'soft-pill'}">⚙️ 机械式组织</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
+              ${pairs.map(([k,m,o])=>`<div class="p-3 rounded-xl border transition" style="${isOrg?'background:rgba(16,185,129,0.12);border-color:rgba(16,185,129,0.35);':'background:var(--bg-soft);border-color:var(--border);'}">
+                <div class="text-[10px] muted">${k}</div>
+                <div class="font-bold mt-1">${isOrg ? o : m}</div>
+              </div>`).join('')}
+            </div>
+          </div>`;
+        }
+
+        case 'org_trends':
+          return `<div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+            <div class="p-4 rounded-2xl soft-pill"><div class="font-bold text-emerald-400">① 扁平化</div><div class="muted mt-1">减层级、增管理幅度，依赖员工自我管理</div></div>
+            <div class="p-4 rounded-2xl soft-pill"><div class="font-bold text-sky-400">② 柔性化</div><div class="muted mt-1">联络官 / 临时委员会 / 协调人员</div></div>
+            <div class="p-4 rounded-2xl soft-pill"><div class="font-bold text-indigo-400">③ 无边界化</div><div class="muted mt-1">韦尔奇：淡化横向、纵向、外部边界</div></div>
+            <div class="p-4 rounded-2xl soft-pill"><div class="font-bold text-amber-400">④ 虚拟化</div><div class="muted mt-1">动态网络（小米）/ 海尔市场链 <b>SST</b>（索酬/索赔/跳闸）</div></div>
+          </div>`;
+
+        case 'formal_informal':
+          return `<table class="study-table text-xs">
+            <thead><tr><th>比较维度</th><th style="color:#10b981;">正式组织（巴纳德）</th><th style="color:#f59e0b;">非正式组织（梅奥霍桑实验）</th></tr></thead>
+            <tbody>
+              <tr><td>目标</td><td>明确共同目标，重效益</td><td>无稳定目标，追求和谐与归属</td></tr>
+              <tr><td>行为逻辑</td><td>按规则、非人格化行事</td><td>尊重个人人格、情感支配</td></tr>
+              <tr><td>结合紧密度</td><td>层级分明，忌越权</td><td>开放发散，无明确结构层级</td></tr>
+              <tr><td>权威来源</td><td>主要来自职位因素</td><td>主要来自资历、人品等非职位因素</td></tr>
+            </tbody>
+          </table>`;
+
+        case 'staffing_tasks':
+          return `<div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs text-center">
+            ${[['① 物色人选','首要任务'],['② 发挥结构','人岗适配'],['③ 开发资源','人尽其才'],['④ 全面发展','社会主义本质特征']].map(([a,b])=>
+              `<div class="p-4 rounded-2xl soft-pill"><div class="font-bold text-emerald-400">${a}</div><div class="muted mt-1">${b}</div></div>`).join('')}
+          </div>`;
+
+        case 'staffing_principles':
+          return `<div class="flex flex-wrap justify-center gap-2 text-xs">
+            ${['任人唯贤','程序化、规范化','因事择人、因材器使','量才使用、用人所长','动态平衡'].map((x,i)=>
+              `<div class="px-4 py-3 rounded-2xl soft-pill font-bold"><span class="text-emerald-400 mr-1">${i+1}.</span>${x}</div>`).join('')}
+          </div>`;
+
+        case 'culture_concept':
+          return `<div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs text-center">
+            <div class="p-4 rounded-2xl soft-pill"><div class="text-xl">🌱</div><div class="font-bold mt-1">词源</div><div class="muted mt-1">cultura（耕种/培育）<br/>《易经》以化成天下</div></div>
+            <div class="p-4 rounded-2xl soft-pill"><div class="text-xl">💎</div><div class="font-bold mt-1">核心定义</div><div class="muted mt-1">共同接受并遵循的<br/><b>价值观念和行为准则</b></div></div>
+            <div class="p-4 rounded-2xl soft-pill"><div class="text-xl">🔍</div><div class="font-bold mt-1">识别 5 途径</div><div class="muted mt-1">价值观 · 边界 · 权力结构<br/>工作惯例 · 奖惩机制</div></div>
+          </div>`;
+
+        case 'culture_features':
+          return `<div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs text-center">
+            ${[['精神性','无形资产/群体意识'],['系统性','要素相互依存'],['相对稳定性','非一成不变'],['融合性','历史性与时代性统一']].map(([a,b])=>
+              `<div class="p-4 rounded-2xl soft-pill"><div class="font-bold text-emerald-400 text-sm">${a}</div><div class="muted mt-1">${b}</div></div>`).join('')}
+          </div>`;
+
+        case 'culture_layers':
+          return `<div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+            <svg viewBox="0 0 320 260" class="w-full max-w-xs mx-auto">
+              <circle cx="160" cy="130" r="115" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="2.5"/>
+              <circle cx="160" cy="130" r="76" fill="rgba(16,185,129,0.16)" stroke="#10b981" stroke-width="2.5"/>
+              <circle cx="160" cy="130" r="40" fill="rgba(245,158,11,0.32)" stroke="#f59e0b" stroke-width="2.5"/>
+              <text x="160" y="34" text-anchor="middle" font-size="11" font-weight="700" fill="#38bdf8">表层 · 物质层（载体）</text>
+              <text x="160" y="75" text-anchor="middle" font-size="11" font-weight="700" fill="#34d399">中层 · 制度层（中介）</text>
+              <text x="160" y="128" text-anchor="middle" font-size="12" font-weight="800" fill="#fbbf24">精神层</text>
+              <text x="160" y="144" text-anchor="middle" font-size="10" fill="var(--text)">核心·灵魂</text>
+            </svg>
+            <div class="space-y-2 text-xs">
+              <div class="p-3 rounded-xl soft-pill"><b class="text-sky-400">物质层：</b>文化构件（环境/雕塑/俱乐部/流程/语言）</div>
+              <div class="p-3 rounded-xl soft-pill"><b class="text-emerald-400">制度层：</b>规章制度、道德规范、行为准则、组织结构</div>
+              <div class="p-3 rounded-xl soft-pill"><b class="text-amber-400">精神层：</b>基本信念、管理哲学、价值标准、职业道德</div>
+            </div>
+          </div>`;
+
+        case 'leader_triad':
+          return `<svg viewBox="0 0 420 220" class="w-full max-w-md mx-auto">
+            <polygon points="210,30 70,185 350,185" fill="rgba(245,158,11,0.08)" stroke="#f59e0b" stroke-width="2.5"/>
+            <text x="210" y="138" text-anchor="middle" font-size="14" font-weight="800" fill="#fbbf24">L = f(领, 被, 境)</text>
+            <circle cx="210" cy="30" r="26" fill="#f59e0b"/><text x="210" y="34" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">领导者</text>
+            <circle cx="70" cy="185" r="28" fill="#10b981"/><text x="70" y="189" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">被领导者</text>
+            <circle cx="350" cy="185" r="26" fill="#6366f1"/><text x="350" y="189" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">情境</text>
+          </svg>`;
+
+        case 'slm': {
+          const map = {
+            1: ['S1 告知','高任务 · 低关系','R1 低成熟度（不愿且不能）','下达明确命令，规定何时何地如何做并监督'],
+            2: ['S2 推销','高任务 · 高关系','R2 较低成熟度（愿但不能）','解释决策并提供支持与指导'],
+            3: ['S3 参与','低任务 · 高关系','R3 较高成熟度（能但不愿）','让下属参与决策，提供便利支持'],
+            4: ['S4 授权','低任务 · 低关系','R4 高成熟度（能且愿）','充分信任，放手让下属独立解决'],
+          };
+          const cur = map[state.slmR];
+          return `<div class="space-y-3">
+            <div class="flex flex-wrap gap-2 text-xs">
+              ${[1,2,3,4].map(r=>`<button onclick="state.slmR=${r};renderTopicStage();" class="px-3.5 py-1.5 rounded-xl font-bold ${state.slmR===r?'bg-amber-500 text-white':'soft-pill'}">R${r} ${r===1?'不愿不能':r===2?'愿但不能':r===3?'能但不愿':'能且愿'}</button>`).join('')}
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 max-w-lg text-center text-xs">
+              <div class="p-4 rounded-2xl border ${state.slmR===3?'border-amber-400 bg-amber-500/20 font-bold':'soft-pill opacity-70'}">S3 参与<div class="muted text-[10px] mt-0.5">低任务 / 高关系</div></div>
+              <div class="p-4 rounded-2xl border ${state.slmR===2?'border-amber-400 bg-amber-500/20 font-bold':'soft-pill opacity-70'}">S2 推销<div class="muted text-[10px] mt-0.5">高任务 / 高关系</div></div>
+              <div class="p-4 rounded-2xl border ${state.slmR===4?'border-amber-400 bg-amber-500/20 font-bold':'soft-pill opacity-70'}">S4 授权<div class="muted text-[10px] mt-0.5">低任务 / 低关系</div></div>
+              <div class="p-4 rounded-2xl border ${state.slmR===1?'border-amber-400 bg-amber-500/20 font-bold':'soft-pill opacity-70'}">S1 告知<div class="muted text-[10px] mt-0.5">高任务 / 低关系</div></div>
+            </div>
+            <div class="p-3 rounded-xl text-xs" style="background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.3);">
+              <b>${cur[2]}</b> → 匹配 <b class="text-amber-400">${cur[0]}</b>（${cur[1]}）：${cur[3]}
+            </div>
+          </div>`;
+        }
+
+        case 'lmx':
+          return `<div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <div class="p-4 rounded-2xl" style="background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.35);">
+              <div class="font-bold text-sm text-emerald-400">圈内人 (In-group)</div>
+              <div class="muted mt-1.5">关系密切 → 更多信任、资源与支持 → 高忠诚、高满意、高绩效</div>
+            </div>
+            <div class="p-4 rounded-2xl soft-pill">
+              <div class="font-bold text-sm muted">圈外人 (Out-group)</div>
+              <div class="muted mt-1.5">交换质量较低 → 指导资源信息少 → 满意度、承诺度相对较低</div>
+            </div>
+            <div class="md:col-span-2 flex flex-wrap items-center justify-center gap-2 pt-1">
+              <span class="px-3 py-1.5 rounded-xl soft-pill font-semibold">1. 角色发现</span><span>→</span>
+              <span class="px-3 py-1.5 rounded-xl soft-pill font-semibold">2. 角色开发</span><span>→</span>
+              <span class="px-3 py-1.5 rounded-xl soft-pill font-semibold">3. 角色实现</span>
+            </div>
+          </div>`;
+
+        case 'fiedler': {
+          const cols = [
+            ['好','结构','强','任务型'],['好','结构','弱','任务型'],['好','非结构','强','任务型'],['好','非结构','弱','关系型'],
+            ['差','结构','强','关系型'],['差','结构','弱','关系型'],['差','非结构','强','关系型'],['差','非结构','弱','任务型']
+          ];
+          const p = state.fiedlerPos;
+          const cur = cols[p];
+          const isTask = cur[3] === '任务型';
+          return `<div class="space-y-3">
+            <div class="flex flex-wrap items-center gap-3 text-xs">
+              <span>选择情境 1–8（有利 → 不利）：</span>
+              <input type="range" min="0" max="7" value="${p}" oninput="state.fiedlerPos=Number(this.value);renderTopicStage();" class="w-48"/>
+              <span class="font-bold" style="color:${isTask?'#38bdf8':'#f59e0b'};">情境 ${p+1}：推荐 ${cur[3]}</span>
+            </div>
+            <div class="grid grid-cols-8 gap-1 text-center text-[10px]">
+              ${cols.map((c,i)=>`<div onclick="state.fiedlerPos=${i};renderTopicStage();" class="cursor-pointer p-1.5 rounded-lg border transition ${i===p?'border-amber-400 bg-amber-500/20 font-bold':'soft-pill'}">
+                <div>#${i+1}</div><div class="muted">${c[0]}</div><div class="muted">${c[1]}</div><div class="muted">${c[2]}</div>
+                <div class="mt-1 font-bold" style="color:${c[3]==='任务型'?'#38bdf8':'#f59e0b'};">${c[3]==='任务型'?'任':'关'}</div>
+              </div>`).join('')}
+            </div>
+            <div class="text-xs muted">规律速记：<b>两头（1,2,3极有利 & 8极不利）用任务取向型；中间（4,5,6,7中等有利）用关系取向型</b>。</div>
+          </div>`;
+        }
+
+        case 'path_goal':
+          return `<svg viewBox="0 0 640 200" class="w-full max-w-2xl mx-auto">
+            <rect x="18" y="48" width="136" height="104" rx="14" fill="rgba(245,158,11,0.16)" stroke="#f59e0b" stroke-width="2"/>
+            <text x="86" y="70" text-anchor="middle" font-size="11" font-weight="800" fill="#fbbf24">领导者行为</text>
+            <text x="86" y="92" text-anchor="middle" font-size="10.5" fill="var(--text)">指导型（指示型）</text>
+            <text x="86" y="110" text-anchor="middle" font-size="10.5" fill="var(--text)">支持型</text>
+            <text x="86" y="128" text-anchor="middle" font-size="10.5" fill="var(--text)">参与型</text>
+            <text x="86" y="146" text-anchor="middle" font-size="10.5" fill="var(--text)">成就导向型</text>
+
+            <line x1="154" y1="100" x2="480" y2="100" stroke="#f59e0b" stroke-width="2.5" class="dash-flow"/>
+
+            <rect x="235" y="10" width="170" height="72" rx="12" fill="var(--bg-soft)" stroke="#38bdf8" stroke-width="1.8"/>
+            <text x="320" y="28" text-anchor="middle" font-size="10.5" font-weight="700" fill="#38bdf8">下属的特征</text>
+            <text x="320" y="45" text-anchor="middle" font-size="9.5" fill="var(--text-muted)">认知能力 · 知识与经验</text>
+            <text x="320" y="62" text-anchor="middle" font-size="9.5" fill="var(--text-muted)">独立性 · 控制点</text>
+            <line x1="320" y1="82" x2="320" y2="99" stroke="#38bdf8" stroke-width="1.8"/>
+
+            <rect x="235" y="118" width="170" height="72" rx="12" fill="var(--bg-soft)" stroke="#10b981" stroke-width="1.8"/>
+            <text x="320" y="136" text-anchor="middle" font-size="10.5" font-weight="700" fill="#34d399">环境的因素</text>
+            <text x="320" y="153" text-anchor="middle" font-size="9.5" fill="var(--text-muted)">任务结构 · 正式职权系统</text>
+            <text x="320" y="170" text-anchor="middle" font-size="9.5" fill="var(--text-muted)">工作相互依赖性 · 多样性</text>
+            <line x1="320" y1="118" x2="320" y2="101" stroke="#10b981" stroke-width="1.8"/>
+
+            <rect x="486" y="60" width="132" height="80" rx="14" fill="rgba(16,185,129,0.16)" stroke="#10b981" stroke-width="2"/>
+            <text x="552" y="84" text-anchor="middle" font-size="11" font-weight="800" fill="#34d399">结果</text>
+            <text x="552" y="106" text-anchor="middle" font-size="11" fill="var(--text)">满意度</text>
+            <text x="552" y="124" text-anchor="middle" font-size="11" fill="var(--text)">工作绩效</text>
+          </svg>`;
+
+        case 'motivated_behavior':
+          return `<svg viewBox="0 0 680 155" class="w-full max-w-3xl mx-auto">
+            ${[['刺激(诱因)',16],['需要(紧张)',118],['动机',220],['行为',302],['目标',384]].map(([t,x],i)=>`
+              <rect x="${x}" y="38" width="84" height="44" rx="10" fill="var(--bg-soft)" stroke="${color}" stroke-width="2"/>
+              <text x="${x+42}" y="64" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--text)">${t}</text>
+              ${i<4?`<line x1="${x+84}" y1="60" x2="${x+102}" y2="60" stroke="${color}" stroke-width="2"/>`:''}`).join('')}
+            <line x1="468" y1="50" x2="500" y2="30" stroke="#10b981" stroke-width="2"/>
+            <rect x="500" y="12" width="155" height="36" rx="10" fill="rgba(16,185,129,0.18)" stroke="#10b981"/>
+            <text x="577" y="34" text-anchor="middle" font-size="11" font-weight="700" fill="#34d399">达成 → 满足 → 积极行为</text>
+            <line x1="468" y1="70" x2="500" y2="90" stroke="#f43f5e" stroke-width="2"/>
+            <rect x="500" y="72" width="155" height="36" rx="10" fill="rgba(244,63,94,0.18)" stroke="#f43f5e"/>
+            <text x="577" y="94" text-anchor="middle" font-size="11" font-weight="700" fill="#fb7185">未达 → 受挫 → 消极行为</text>
+            <path d="M 577 108 L 577 136 L 58 136 L 58 84" fill="none" stroke="rgba(148,163,184,0.5)" stroke-width="2" class="dash-flow"/>
+            <text x="320" y="130" text-anchor="middle" font-size="10" fill="var(--text-muted)">闭环反馈，产生新的需要</text>
+          </svg>`;
+
+        case 'human_assumptions':
+          return `<div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+            <div class="p-4 rounded-2xl soft-pill border-t-4 border-slate-400"><div class="font-bold">1. 经济人 (X理论)</div><div class="muted mt-1">自利、懒惰、金钱地位与强制驱动</div></div>
+            <div class="p-4 rounded-2xl soft-pill border-t-4 border-sky-400"><div class="font-bold text-sky-400">2. 社会人 (霍桑)</div><div class="muted mt-1">社会需求与人际归属比报酬更重要</div></div>
+            <div class="p-4 rounded-2xl soft-pill border-t-4 border-emerald-400"><div class="font-bold text-emerald-400">3. 自我实现人 (Y理论)</div><div class="muted mt-1">勤奋乐业、自我指导与控制、潜力大</div></div>
+            <div class="p-4 rounded-2xl soft-pill border-t-4 border-amber-400"><div class="font-bold text-amber-400">4. 复杂人 (超Y理论)</div><div class="muted mt-1">沙因/莫尔斯洛什：因人因境权变管理</div></div>
+          </div>`;
+
+        case 'maslow':
+          return `<div class="max-w-md mx-auto space-y-1.5 text-center text-xs font-bold text-white">
+            <div class="mx-auto w-2/5 py-2.5 rounded-t-2xl bg-amber-500">5. 自我实现需要（高·内）</div>
+            <div class="mx-auto w-3/5 py-2.5 rounded-lg bg-orange-500">4. 尊重需要（高·内）</div>
+            <div class="mx-auto w-4/5 py-2.5 rounded-lg bg-emerald-500">3. 社交需要（低·外）</div>
+            <div class="mx-auto w-11/12 py-2.5 rounded-lg bg-sky-500">2. 安全需要（低·外）</div>
+            <div class="mx-auto w-full py-2.5 rounded-b-2xl bg-indigo-500">1. 生理需要（低·外）</div>
+            <div class="pt-2 muted font-normal">未满足的需要才有激励作用 · 各层次呈“重叠波浪式”发展（图10-4）</div>
+          </div>`;
+
+        case 'herzberg': {
+          const lv = state.hzLevel;
+          return `<div class="space-y-3">
+            <div class="flex flex-wrap gap-2 text-xs">
+              ${[['low','缺失保健因素'],['mid','保健达标 · 缺激励因素'],['high','保健达标 + 激励充足']].map(([k,l])=>
+                `<button onclick="state.hzLevel='${k}';renderTopicStage();" class="px-3 py-1.5 rounded-xl font-semibold ${lv===k?'bg-amber-500 text-white':'soft-pill'}">${l}</button>`).join('')}
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <div class="p-4 rounded-2xl border ${lv==='low'?'border-rose-400 bg-rose-500/15':'soft-pill'}">
+                <div class="font-bold text-sm">保健因素（外在环境）</div>
+                <div class="muted mt-1">政策 / 薪金 / 工作条件 / 监督 / 人际 / 安全</div>
+                <div class="mt-2 font-bold ${lv==='low'?'text-rose-400':'text-emerald-400'}">当前状态：${lv==='low'?'❌ 不满':'✓ 没有不满'}</div>
+              </div>
+              <div class="p-4 rounded-2xl border ${lv==='high'?'border-emerald-400 bg-emerald-500/15':'soft-pill'}">
+                <div class="font-bold text-sm">激励因素（工作本身）</div>
+                <div class="muted mt-1">成就 / 认可 / 工作本身 / 责任 / 发展 / 提升</div>
+                <div class="mt-2 font-bold ${lv==='high'?'text-emerald-400':'text-amber-400'}">当前状态：${lv==='high'?'🔥 非常满意':'○ 没有满意'}</div>
+              </div>
+            </div>
+          </div>`;
+        }
+
+        case 'expectancy': {
+          const v = state.expV, e = state.expE;
+          const m = Math.round((v * e) / 100);
+          const vH = v >= 50 ? '高' : '低', eH = e >= 50 ? '高' : '低';
+          const mH = m >= 50 ? '高激励力 🔥' : '低激励力';
+          return `<div class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+              <label class="p-3 rounded-2xl soft-pill space-y-2 block">
+                <div class="flex justify-between"><span><b>V 效价</b>（目标吸引力）</span><b class="text-indigo-400">${v}% (${vH})</b></div>
+                <input type="range" min="0" max="100" value="${v}" oninput="state.expV=Number(this.value);renderTopicStage();" class="w-full"/>
+              </label>
+              <label class="p-3 rounded-2xl soft-pill space-y-2 block">
+                <div class="flex justify-between"><span><b>E 期望值</b>（实现概率）</span><b class="text-emerald-400">${e}% (${eH})</b></div>
+                <input type="range" min="0" max="100" value="${e}" oninput="state.expE=Number(this.value);renderTopicStage();" class="w-full"/>
+              </label>
+            </div>
+            <div class="p-4 rounded-2xl text-center" style="background:linear-gradient(135deg,rgba(99,102,241,0.16),rgba(16,185,129,0.16));border:1px solid var(--border);">
+              <div class="text-xs muted">M = V × E</div>
+              <div class="text-3xl font-black mt-1">${m}% <span class="text-base font-bold">(${mH})</span></div>
+              <div class="text-[11px] muted mt-1">当前组合：V(${vH}) × E(${eH}) → 只有两项都高，激励力才真正高！</div>
+            </div>
+          </div>`;
+        }
+
+        case 'comm_meaning':
+          return `<div class="flex flex-wrap items-center justify-center gap-3 text-xs text-center">
+            <div class="p-4 rounded-2xl soft-pill font-bold">📤 信息传递</div><span class="text-lg font-bold text-amber-400">+</span>
+            <div class="p-4 rounded-2xl soft-pill font-bold">🧠 被准确理解</div><span class="text-lg font-bold text-amber-400">=</span>
+            <div class="p-4 rounded-2xl font-bold text-white" style="background:${color};">有效沟通</div>
+          </div>`;
+
+        case 'comm_process': {
+          const n = state.commNoise;
+          return `<div class="space-y-3">
+            <div class="flex items-center justify-between text-xs">
+              <span class="muted">图11-1：点击右侧按钮模拟“噪声”贯穿各个环节</span>
+              <button onclick="state.commNoise=!state.commNoise;renderTopicStage();" class="px-3 py-1.5 rounded-xl font-bold ${n?'bg-rose-500 text-white':'soft-pill'}">${n?'⚡ 关闭噪声模拟':'⚡ 注入噪声干扰'}</button>
+            </div>
+            <svg viewBox="0 0 680 165" class="w-full max-w-3xl mx-auto">
+              ${n?`<rect x="275" y="4" width="130" height="28" rx="8" fill="#f43f5e"/><text x="340" y="22" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">⚡ 噪声干扰中！</text>`:
+                   `<rect x="290" y="4" width="100" height="28" rx="8" fill="var(--bg-soft)" stroke="var(--border)"/><text x="340" y="22" text-anchor="middle" font-size="11" fill="var(--text-muted)">噪声（贯穿全程）</text>`}
+              <line x1="340" y1="32" x2="340" y2="55" stroke="${n?'#f43f5e':'rgba(148,163,184,0.4)'}" stroke-width="2"/>
+              ${[['思想',20],['编码',108],['信息传递',210],['接收',340],['解码',440],['理解',540]].map(([t,x],i)=>`
+                <rect x="${x}" y="58" width="${i===2?102:76}" height="42" rx="10" fill="var(--bg-soft)" stroke="${n?'#f43f5e':color}" stroke-width="${n?2.2:1.8}"/>
+                <text x="${x+(i===2?51:38)}" y="83" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">${n && i===4?'误译?':t}</text>
+              `).join('')}
+              <path d="M 578 100 L 578 140 L 58 140 L 58 102" fill="none" stroke="#10b981" stroke-width="2" class="dash-flow"/>
+              <rect x="295" y="126" width="90" height="26" rx="13" fill="#10b981"/><text x="340" y="143" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">反馈（双向）</text>
+            </svg>
+          </div>`;
+        }
+
+        case 'comm_standards':
+          return `<div class="grid grid-cols-3 gap-3 text-center">
+            <div class="p-5 rounded-2xl soft-pill"><div class="text-3xl font-black text-sky-400">量</div><div class="text-xs muted mt-1">足够的信息量</div></div>
+            <div class="p-5 rounded-2xl soft-pill"><div class="text-3xl font-black text-emerald-400">质</div><div class="text-xs muted mt-1">准确的表述与理解</div></div>
+            <div class="p-5 rounded-2xl soft-pill"><div class="text-3xl font-black text-amber-400">时</div><div class="text-xs muted mt-1">及时的信息传递</div></div>
+          </div>`;
+
+        case 'comm_overcome':
+          return `<div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <div class="p-4 rounded-2xl soft-pill">
+              <div class="font-bold text-amber-400 mb-2">🎧 倾听占比反差</div>
+              <div class="space-y-2">
+                <div><div class="flex justify-between mb-1"><span>有效沟通依赖倾听</span><b>75%</b></div><div class="h-2.5 rounded-full bg-slate-700/40"><div class="h-full rounded-full bg-emerald-500" style="width:75%"></div></div></div>
+                <div><div class="flex justify-between mb-1"><span>多数人实际倾听时间</span><b>35%</b></div><div class="h-2.5 rounded-full bg-slate-700/40"><div class="h-full rounded-full bg-rose-500" style="width:35%"></div></div></div>
+              </div>
+            </div>
+            <div class="p-4 rounded-2xl soft-pill">
+              <div class="font-bold text-indigo-400 mb-2">罗宾斯积极倾听 8 步</div>
+              <div class="flex flex-wrap gap-1.5">${['目光接触','赞许点头','避免分心','提问','复述','不打断','少说多听','切换角色'].map((x,i)=>`<span class="px-2 py-1 rounded-lg bg-indigo-500/15">${i+1}.${x}</span>`).join('')}</div>
+            </div>
+          </div>`;
+
+        case 'conflict_curve': {
+          const v = state.conflictLevel;
+          const zone = v < 30 ? ['A 低冲突 · 破坏性','冷漠、迟钝、缺乏新观念 → 低绩效','#f43f5e'] :
+                       v <= 70 ? ['B 适度冲突 · 建设性','生命力强、自我批评、有创造性 → 高绩效','#10b981'] :
+                       ['C 高冲突 · 破坏性','分裂、混乱、不合作 → 低绩效','#f43f5e'];
+          const x = 60 + (v / 100) * 380;
+          const y = 175 - Math.exp(-Math.pow((v - 50) / 26, 2)) * 135;
+          return `<div class="space-y-3">
+            <div class="flex items-center gap-3 text-xs">
+              <span>拖动模拟冲突水平：</span>
+              <input type="range" min="0" max="100" value="${v}" oninput="state.conflictLevel=Number(this.value);renderTopicStage();" class="w-48"/>
+              <b style="color:${zone[2]};">${zone[0]}</b>
+            </div>
+            <svg viewBox="0 0 500 205" class="w-full max-w-lg mx-auto">
+              <line x1="50" y1="180" x2="460" y2="180" stroke="var(--text-muted)" stroke-width="1.5"/>
+              <line x1="50" y1="180" x2="50" y2="20" stroke="var(--text-muted)" stroke-width="1.5"/>
+              <path d="M 60 172 Q 250 -100 440 172" fill="none" stroke="rgba(245,158,11,0.75)" stroke-width="3"/>
+              <circle cx="${x}" cy="${y}" r="8" fill="${zone[2]}" stroke="#fff" stroke-width="2"/>
+              <text x="85" y="196" font-size="10" fill="var(--text-muted)">A 低冲突</text>
+              <text x="250" y="196" text-anchor="middle" font-size="10" font-weight="700" fill="#10b981">B 适度冲突（最佳）</text>
+              <text x="415" y="196" text-anchor="middle" font-size="10" fill="var(--text-muted)">C 高冲突</text>
+              <text x="18" y="100" font-size="10" fill="var(--text-muted)" transform="rotate(-90 18 100)" text-anchor="middle">组织绩效</text>
+            </svg>
+            <div class="p-3 rounded-xl text-xs text-center" style="background:${v>=30&&v<=70?'rgba(16,185,129,0.12)':'rgba(244,63,94,0.12)'};border:1px solid ${zone[2]}44;">${zone[1]}</div>
+          </div>`;
+        }
+
+        case 'control_meaning':
+          return `<div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs text-center">
+            ${[['目的性','确保按计划达成目标'],['整体性','系统/全覆盖/全员'],['监督纠偏','发现偏差并行动矫正'],['过程性','非一次性行为']].map(([a,b])=>
+              `<div class="p-4 rounded-2xl soft-pill"><div class="font-bold text-rose-400 text-sm">${a}</div><div class="muted mt-1">${b}</div></div>`).join('')}
+          </div>`;
+
+        case 'control_process':
+          return `<div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div class="p-4 rounded-2xl border-t-4 border-sky-400 soft-pill">
+              <div class="font-extrabold text-sm text-sky-400">输入 → 前馈控制（事前）</div>
+              <div class="muted mt-1.5">预防可能出现的问题（原料检验、岗前培训）</div>
+              <div class="mt-2 text-[11px] text-emerald-400">✓ 防患未然易接受</div>
+              <div class="text-[11px] text-rose-400">✗ 需及时准确信息</div>
+            </div>
+            <div class="p-4 rounded-2xl border-t-4 border-amber-400 soft-pill">
+              <div class="font-extrabold text-sm text-amber-400">转换过程 → 现场控制（同步）</div>
+              <div class="muted mt-1.5">监督 + 指导，及时纠正进行中的偏差</div>
+              <div class="mt-2 text-[11px] text-emerald-400">✓ 提升自控力</div>
+              <div class="text-[11px] text-rose-400">✗ 易形成对立、受精力制约</div>
+            </div>
+            <div class="p-4 rounded-2xl border-t-4 border-rose-400 soft-pill">
+              <div class="font-extrabold text-sm text-rose-400">输出 → 反馈控制（事后）</div>
+              <div class="muted mt-1.5">纠正已经出现的问题，为下周期和奖惩提供依据</div>
+              <div class="mt-2 text-[11px] text-emerald-400">✓ 避免下周期再犯</div>
+              <div class="text-[11px] text-rose-400">✗ 偏差已产生、滞后</div>
+            </div>
+          </div>`;
+
+        default:
+          return `<div class="text-xs muted">图解加载中…</div>`;
+      }
+    }
+
+    // =========================================================================
+    // 9. FLASHCARDS & QUIZ VIEW
+    // =========================================================================
+    function getFilteredFlashIds() {
+      return state.flashOrder.filter(id => {
+        const t = getTopic(id);
+        if (state.flashFilter !== 'all' && String(t.ch) !== state.flashFilter) return false;
+        if (state.flashOnlyUnmastered && state.mastered[id]) return false;
+        return true;
+      });
+    }
+
+    function renderFlashView() {
+      const sel = document.getElementById('flashFilterChapter');
+      if (sel.options.length <= 1) {
+        CHAPTERS.forEach(ch => {
+          const opt = document.createElement('option');
+          opt.value = String(ch.id);
+          opt.textContent = `第${ch.id}章 ${ch.title}`;
+          sel.appendChild(opt);
+        });
+      }
+      const isCards = state.flashSub === 'cards';
+      document.getElementById('flashArena').classList.toggle('hidden', !isCards);
+      document.getElementById('quizArena').classList.toggle('hidden', isCards);
+      document.getElementById('subTabCards').className = `px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition ${isCards?'bg-indigo-500 text-white':'soft-pill'}`;
+      document.getElementById('subTabQuiz').className = `px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition ${!isCards?'bg-indigo-500 text-white':'soft-pill'}`;
+      if (isCards) renderFlashCard(); else renderQuiz();
+    }
+
+    function renderFlashCard() {
+      const ids = getFilteredFlashIds();
+      const inner = document.getElementById('flashFlipInner');
+      if (!ids.length) {
+        document.getElementById('flashCounter').textContent = '0 / 0';
+        document.getElementById('flashFront').innerHTML = `<div class="m-auto text-center"><div class="text-2xl mb-2">🎉</div><div class="font-bold">当前筛选下已全部掌握！</div><div class="text-xs muted mt-1">可取消“只看未掌握”或切换章节复习。</div></div>`;
+        document.getElementById('flashBack').innerHTML = document.getElementById('flashFront').innerHTML;
+        return;
+      }
+      state.flashIdx = Math.max(0, Math.min(state.flashIdx, ids.length - 1));
+      const t = getTopic(ids[state.flashIdx]);
+      const ch = getChapter(t.ch);
+      const done = !!state.mastered[t.id];
+
+      document.getElementById('flashCounter').textContent = `第 ${state.flashIdx + 1} / ${ids.length} 张`;
+      document.getElementById('flashFront').style.borderColor = ch.color;
+      document.getElementById('flashBack').style.borderColor = '#10b981';
+
+      document.getElementById('flashFront').innerHTML = `
+        <div class="flex items-center justify-between text-xs">
+          <span class="px-2.5 py-0.5 rounded-full font-bold text-white" style="background:${ch.color};">第${ch.id}章 · ${ch.title}</span>
+          <span class="muted">PDF ${t.page} ${done?'✅':''}</span>
+        </div>
+        <div class="text-center my-6">
+          <div class="text-xs muted mb-2">请回忆核心要点与口诀</div>
+          <div class="text-2xl sm:text-3xl font-extrabold">${t.title}</div>
+          <div class="inline-block mt-3 px-3 py-1 rounded-full soft-pill text-xs">${t.tag}</div>
+        </div>
+        <div class="text-center text-xs dim">点击卡片或按空格键翻面查看答案</div>
+      `;
+
+      document.getElementById('flashBack').innerHTML = `
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-bold text-emerald-400">口诀：${t.mnemonic}</span>
+          <button onclick="event.stopPropagation();switchView('studio','${t.id}')" class="text-indigo-400 hover:underline">看图解 →</button>
+        </div>
+        <div class="text-xs sm:text-sm leading-relaxed space-y-1.5 my-3 overflow-y-auto max-h-48">
+          <p class="font-semibold">${t.summary}</p>
+          ${t.points.map(([k,v])=>`<div class="muted"><b style="color:var(--text);">${k}：</b>${v}</div>`).join('')}
+        </div>
+        <div class="text-center text-xs dim">点击翻回正面</div>
+      `;
+      inner.classList.toggle('is-flipped', state.flashFlipped);
+      document.getElementById('flashMasterBtn').textContent = done ? '↺ 取消掌握' : '✓ 记住了';
+    }
+
+    function renderQuiz() {
+      const box = document.getElementById('quizContainer');
+      const score = QUIZ.reduce((acc, q, i) => acc + (state.quizAnswers[i] === q.ans ? 1 : 0), 0);
+      const answered = Object.keys(state.quizAnswers).length;
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b" style="border-color:var(--border);">
+          <div>
+            <h2 class="text-lg font-bold">⚡ 12章高频考点速测</h2>
+            <p class="text-xs muted">每章精选 1 道原书数据/核心概念题</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="px-3 py-1 rounded-xl soft-pill text-xs font-bold">得分：${score} / ${QUIZ.length}（已答 ${answered}）</span>
+            <button onclick="state.quizAnswers={};renderQuiz();" class="px-3 py-1 rounded-xl soft-pill text-xs hover:border-indigo-400">重测</button>
+          </div>
+        </div>
+        <div class="space-y-5">
+          ${QUIZ.map((q, qi) => {
+            const pick = state.quizAnswers[qi];
+            const isDone = pick !== undefined;
+            return `<div class="p-4 rounded-2xl soft-pill space-y-3">
+              <div class="text-sm font-bold"><span class="text-indigo-400 mr-1.5">Q${qi+1}（第${q.ch}章）</span>${q.q}</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${q.opts.map((opt, oi) => {
+                  let style = '';
+                  if (isDone && oi === q.ans) style = 'background:rgba(16,185,129,0.2);border-color:#10b981;font-weight:700;';
+                  else if (isDone && oi === pick && oi !== q.ans) style = 'background:rgba(244,63,94,0.2);border-color:#f43f5e;';
+                  return `<button onclick="state.quizAnswers[${qi}]=${oi};renderQuiz();" class="text-left px-3 py-2 rounded-xl border text-xs transition hover:border-indigo-400" style="${style || 'border-color:var(--border);background:var(--bg-card);'}">${['A','B','C','D'][oi]}. ${opt}</button>`;
+                }).join('')}
+              </div>
+              ${isDone ? `<div class="text-xs p-2.5 rounded-xl" style="background:rgba(99,102,241,0.12);">${pick===q.ans?'✅ 回答正确！':'❌ 答错了。'} ${q.exp}</div>` : ''}
+            </div>`;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 10. EVENT BINDINGS & INIT
+    // =========================================================================
+    document.querySelectorAll('.view-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchView(btn.dataset.view));
+    });
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+    });
+    document.getElementById('atlasStartBtn').addEventListener('click', () => switchView('studio', 't1-1'));
+    document.getElementById('goFlashBtn').addEventListener('click', () => switchView('flash'));
+    document.getElementById('searchInput').addEventListener('input', e => handleSearch(e.target.value));
+    document.getElementById('searchInputMobile').addEventListener('input', e => handleSearch(e.target.value));
+    document.getElementById('resetProgressBtn').addEventListener('click', () => {
+      state.mastered = {};
+      saveState();
+      renderStudioSidebar();
+      renderTopicStage();
+      showToast('已重置学习进度');
+    });
+
+    // Flash controls
+    document.getElementById('subTabCards').addEventListener('click', () => { state.flashSub = 'cards'; renderFlashView(); });
+    document.getElementById('subTabQuiz').addEventListener('click', () => { state.flashSub = 'quiz'; renderFlashView(); });
+    document.getElementById('flashFilterChapter').addEventListener('change', e => { state.flashFilter = e.target.value; state.flashIdx = 0; state.flashFlipped = false; renderFlashCard(); });
+    document.getElementById('flashOnlyUnmastered').addEventListener('click', e => {
+      state.flashOnlyUnmastered = !state.flashOnlyUnmastered;
+      e.target.style.borderColor = state.flashOnlyUnmastered ? '#f59e0b' : '';
+      state.flashIdx = 0; state.flashFlipped = false; renderFlashCard();
+    });
+    document.getElementById('flashShuffle').addEventListener('click', () => {
+      state.flashOrder = [...TOPICS.map(t => t.id)].sort(() => Math.random() - 0.5);
+      state.flashIdx = 0; state.flashFlipped = false; renderFlashCard();
+      showToast('已随机打乱闪卡顺序');
+    });
+    document.getElementById('flashCardWrap').addEventListener('click', () => { state.flashFlipped = !state.flashFlipped; renderFlashCard(); });
+    document.getElementById('flashFlipBtn').addEventListener('click', () => { state.flashFlipped = !state.flashFlipped; renderFlashCard(); });
+    document.getElementById('flashPrev').addEventListener('click', () => {
+      const len = getFilteredFlashIds().length;
+      if (len) { state.flashIdx = (state.flashIdx - 1 + len) % len; state.flashFlipped = false; renderFlashCard(); }
+    });
+    document.getElementById('flashNext').addEventListener('click', () => {
+      const len = getFilteredFlashIds().length;
+      if (len) { state.flashIdx = (state.flashIdx + 1) % len; state.flashFlipped = false; renderFlashCard(); }
+    });
+    document.getElementById('flashMasterBtn').addEventListener('click', () => {
+      const ids = getFilteredFlashIds();
+      if (ids[state.flashIdx]) toggleMastered(ids[state.flashIdx]);
+    });
+
+    // Keyboard shortcuts for flashcards & studio
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && state.noteTopicId) { closeNoteModal(); return; }
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && state.noteTopicId) { e.preventDefault(); saveNote(); return; }
+      if (e.key === 'Escape' && state.syncModalOpen) { closeSyncModal(); return; }
+      if (state.noteTopicId || state.syncModalOpen) return;
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
+      if (state.view === 'flash' && state.flashSub === 'cards') {
+        if (e.code === 'Space') { e.preventDefault(); state.flashFlipped = !state.flashFlipped; renderFlashCard(); }
+        if (e.key === 'ArrowRight') document.getElementById('flashNext').click();
+        if (e.key === 'ArrowLeft') document.getElementById('flashPrev').click();
+      } else if (state.view === 'studio') {
+        if (e.key === 'ArrowRight') stepTopic(1);
+        if (e.key === 'ArrowLeft') stepTopic(-1);
+      }
+    });
+
+    // Boot
+    applyTheme();
+    updateProgressUI();
+    switchView('atlas');
+    checkUrlSyncHash();
+  </script>
+</body>
+</html>
