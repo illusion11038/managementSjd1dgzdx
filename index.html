@@ -161,26 +161,27 @@
 
   <!-- Top Navigation -->
   <header class="sticky top-0 z-40 glass border-x-0 border-t-0 backdrop-blur-md">
-    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 h-16 flex items-center justify-between gap-2 sm:gap-4">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-2 md:py-0 md:h-16 flex flex-wrap md:flex-nowrap items-center justify-between gap-2 sm:gap-4">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-9 h-9 rounded-xl flex items-center justify-center text-white font-bold shrink-0 shadow-lg" style="background:linear-gradient(135deg,#6366f1,#ec4899);">
           管
         </div>
         <div class="min-w-0 leading-tight">
           <div class="font-bold text-sm sm:text-base truncate">管理学 · 视觉记忆宫殿</div>
-          <div class="text-[11px] muted truncate hidden sm:block">马工程重点教材 · 12章 · 47个核心考点</div>
+          <div class="text-[11px] muted truncate hidden sm:block">马工程重点教材 · 绪论 + 12章 · 49个核心考点</div>
         </div>
       </div>
 
       <!-- View Switcher -->
-      <nav class="flex items-center gap-1 p-1 rounded-xl soft-pill shrink-0" aria-label="视图切换">
-        <button data-view="atlas" class="view-btn px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition whitespace-nowrap">全景星图</button>
-        <button data-view="studio" class="view-btn px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition whitespace-nowrap">沉浸精读</button>
-        <button data-view="flash" class="view-btn px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition whitespace-nowrap">闪卡测验</button>
+      <nav class="order-3 md:order-2 w-full md:w-auto grid grid-cols-4 md:flex items-center gap-1 p-1 rounded-xl soft-pill shrink-0" aria-label="视图切换">
+        <button data-view="atlas" class="view-btn px-1.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition whitespace-nowrap text-center">全景星图</button>
+        <button data-view="studio" class="view-btn px-1.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition whitespace-nowrap text-center">沉浸精读</button>
+        <button data-view="scholars" class="view-btn px-1.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition whitespace-nowrap text-center">人物轴</button>
+        <button data-view="flash" class="view-btn px-1.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition whitespace-nowrap text-center">闪卡测验</button>
       </nav>
 
       <!-- Search + Progress + Theme -->
-      <div class="flex items-center gap-2 shrink-0">
+      <div class="order-2 md:order-3 flex items-center gap-1.5 sm:gap-2 shrink-0">
         <div class="relative hidden md:block">
           <input id="searchInput" type="text" placeholder="搜索考点：如 PDCA、期望…" class="w-44 lg:w-56 pl-8 pr-3 py-1.5 rounded-xl text-xs soft-pill outline-none focus:border-indigo-400" style="color:var(--text);" />
           <svg class="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
@@ -190,7 +191,7 @@
             <circle cx="12" cy="12" r="9" fill="none" stroke="rgba(148,163,184,0.28)" stroke-width="3"/>
             <circle id="progressRing" cx="12" cy="12" r="9" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round" stroke-dasharray="56.55" stroke-dashoffset="56.55"/>
           </svg>
-          <span id="progressText">0/47</span>
+          <span id="progressText">0/49</span>
         </div>
         <button id="syncBtn" onclick="openSyncModal()" class="px-2.5 h-9 rounded-xl soft-pill flex items-center gap-1 text-xs font-semibold hover:border-sky-400 transition shrink-0" title="多设备同步备注与进度"><span>☁️</span><span class="hidden sm:inline">同步</span></button>
         <button id="themeToggle" class="w-9 h-9 rounded-xl soft-pill flex items-center justify-center text-sm hover:border-indigo-400 transition" title="切换深浅主题">🌙</button>
@@ -198,7 +199,7 @@
     </div>
     <!-- Mobile search bar -->
     <div class="md:hidden px-3 pb-2.5">
-      <input id="searchInputMobile" type="text" placeholder="搜索 47 个重点考点（如 泰勒、SWOT、冲突、控制）…" class="w-full px-3 py-1.5 rounded-xl text-xs soft-pill outline-none" style="color:var(--text);" />
+      <input id="searchInputMobile" type="text" placeholder="搜索 49 个重点考点（如 泰勒、SWOT、冲突、控制）…" class="w-full px-3 py-1.5 rounded-xl text-xs soft-pill outline-none" style="color:var(--text);" />
     </div>
   </header>
 
@@ -236,8 +237,8 @@
         <div class="lg:col-span-4 space-y-3">
           <div class="card rounded-2xl p-4">
             <div class="flex items-center justify-between mb-2">
-              <div class="text-sm font-bold">📚 复习导航 · 五大篇 12 章</div>
-              <span class="text-[11px] muted">共 47 个重点</span>
+              <div class="text-sm font-bold">📚 复习导航 · 绪论 + 五大篇 12 章</div>
+              <span class="text-[11px] muted">共 49 个重点</span>
             </div>
             <div id="atlasChapterList" class="space-y-2 max-h-[430px] overflow-y-auto pr-1"></div>
           </div>
@@ -287,12 +288,12 @@
     <section id="view-flash" class="hidden fade-in space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3 card rounded-2xl p-4">
         <div class="flex items-center gap-2">
-          <button id="subTabCards" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-500 text-white transition">3D 记忆闪卡 (47张)</button>
+          <button id="subTabCards" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-500 text-white transition">3D 记忆闪卡 (49张)</button>
           <button id="subTabQuiz" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold soft-pill transition">情境速测 (12题)</button>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
           <select id="flashFilterChapter" class="px-3 py-1.5 rounded-xl text-xs soft-pill outline-none" style="color:var(--text);">
-            <option value="all">全部 12 章</option>
+            <option value="all">全部（绪论 + 12 章）</option>
           </select>
           <button id="flashOnlyUnmastered" class="px-3 py-1.5 rounded-xl text-xs soft-pill hover:border-amber-400 transition">只看未掌握</button>
           <button id="flashShuffle" class="px-3 py-1.5 rounded-xl text-xs soft-pill hover:border-indigo-400 transition">随机打乱</button>
@@ -323,6 +324,32 @@
       <div id="quizArena" class="hidden max-w-3xl mx-auto space-y-4">
         <div id="quizContainer" class="card rounded-3xl p-5 sm:p-7 space-y-5"></div>
       </div>
+    </section>
+
+    <!-- ==================== VIEW 4: SCHOLARS LOGICAL AXIS (人物逻辑轴) ==================== -->
+    <section id="view-scholars" class="hidden fade-in space-y-5">
+      <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold mb-2" style="background:rgba(168,85,247,0.16);color:#c084fc;border:1px solid rgba(168,85,247,0.32);">
+              全书人物谱系 · 按学说逻辑集成
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">管理学重要人物逻辑轴</h2>
+            <p class="text-xs sm:text-sm muted mt-1.5 max-w-3xl leading-relaxed">
+              将《管理学》（马工程版）中分散在绪论与各章的关键先哲与学者，按理论演进与学术关联归并成 6 大主题板块。点击任意卡片右上角考点标签可直接跳回「沉浸精读」。
+            </p>
+          </div>
+          <div class="relative w-full sm:w-64">
+            <input id="scholarSearchInput" type="text" placeholder="筛人名、理论或著作（如 泰勒、LPC）…" class="w-full pl-8 pr-3 py-2 rounded-xl text-xs soft-pill outline-none focus:border-purple-400" style="color:var(--text);" />
+            <svg class="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+          </div>
+        </div>
+        <!-- Evolution Ribbon -->
+        <div id="scholarAxisRibbon" class="flex flex-wrap items-center gap-2 pt-2"></div>
+      </div>
+
+      <!-- Vertical Logical Timeline Container -->
+      <div id="scholarsTimeline" class="relative space-y-6"></div>
     </section>
 
   </main>
@@ -404,6 +431,7 @@
     // 1. CHAPTER METADATA (12 Chapters, 5 Parts, Exact Colors & PDF Pages)
     // =========================================================================
     const CHAPTERS = [
+      { id: 0,  part: '绪论', color: '#f59e0b', title: '绪论',             page: 18,  x: 68,  y: 192 },
       { id: 1,  part: '总论', color: '#6366f1', title: '管理导论',         page: 28,  x: 135, y: 120 },
       { id: 2,  part: '总论', color: '#818cf8', title: '管理理论的历史演变', page: 53,  x: 135, y: 265 },
       { id: 3,  part: '决策', color: '#0ea5e9', title: '决策与决策过程',     page: 79,  x: 295, y: 95  },
@@ -423,6 +451,33 @@
     // =========================================================================
     const TOPICS = [
       // -------- 第1章 管理导论 --------
+      {
+        id: 't0-1', ch: 0, page: 'P18', title: '亚当·斯密的介绍及其观点',
+        tag: '绪论补充',
+        mnemonic: '熟省创 · 分与协（熟练↑、省时、创工具 → 分工与协作）',
+        summary: '英国著名古典经济学家，代表作《国民财富的性质和原因的研究》（《国富论》），既是经济学巨著也是管理学宝贵遗产。',
+        points: [
+          ['身份与代表作', '英国古典经济学家亚当·斯密，《国民财富的性质和原因的研究》（《国富论》），在管理学史上系统阐明了劳动分工思想。'],
+          ['劳动价值论与财富两因素', '劳动是国民财富的重要源泉；一国财富多寡取决于：①从事有用劳动的居民占总人口的比重；②劳动者的熟练程度、技巧与判断力。'],
+          ['劳动分工三大好处', '①重复简单操作提高劳动熟练度与效率；②节省从一种工作转换到另一种工作所损失的时间；③劳动简化、工具专门化，有利创造新工具与改进设备。'],
+          ['两大管理议题', '由分工直接引出群体活动管理必须解决的两个基本问题：分工与协作。'],
+        ],
+        visual: 'adam_smith',
+      },
+      {
+        id: 't0-2', ch: 0, page: 'P24–25', title: '学习和研究管理学的科学思维',
+        tag: '绪论补充',
+        mnemonic: '战历辩创底（→ 战略、← 历史、⇄ 辩证、↑↓ 创新、＿ 底线）',
+        summary: '管理的直接目的是提高组织活动效率。科学的管理思维是战略、历史、辩证、创新与底线五种思维的统一。',
+        points: [
+          ['战略思维（→ 向前看全局）', '整体的、长期的、系统的思维。高瞻远瞩、统揽全局，把握总体趋势和方向，透过现象把握本质与内在规律。'],
+          ['历史思维（← 向后看规律）', '“以史为鉴、知古鉴今”，用历史眼光认识发展规律，指导现实、走向未来；既借鉴国外成熟理论，也挖掘传统文化启示。'],
+          ['辩证思维（⇄ 两面看矛盾）', '承认矛盾、分析矛盾、解决矛盾，善于抓住关键、找准重点，在对立统一中洞察事物发展规律，实现组织和谐发展。'],
+          ['创新思维（↑↓ 破局求突破）', '破除迷信、因时制宜、知难而进、敢为人先。熊彼特指出企业经营是生产要素组合的过程，企业家职能即不断寻求新组合方法。'],
+          ['底线思维（＿ 守红线防风险）', '既指经营要在道德与法律框架内进行，也强调定目标时同时考虑期望状况与可接受的不利结果范围，预先估计并备好调整方案。'],
+        ],
+        visual: 'scientific_thinking',
+      },
       {
         id: 't1-1', ch: 1, page: 'P28–29', title: '组织的概念与特征',
         tag: '基础概念',
@@ -1059,7 +1114,7 @@
 
     let state = {
       view: 'atlas',
-      activeTopicId: 't1-1',
+      activeTopicId: 't0-1',
       mastered: {},
       theme: 'dark',
       // Flashcards
@@ -1092,6 +1147,8 @@
       notes: {},
       noteTopicId: null,
       syncModalOpen: false,
+      scholarCluster: 'all',
+      scholarQuery: '',
     };
 
     try {
@@ -1153,7 +1210,7 @@
       }
       saveNotes();
       closeNoteModal();
-      renderTopicDetail();
+      renderTopicStage();
     }
 
     function openSyncFromNote() {
@@ -1163,7 +1220,7 @@
         if (val) state.notes[id] = val;
         else delete state.notes[id];
         saveNotes();
-        renderTopicDetail();
+        renderTopicStage();
       }
       closeNoteModal();
       openSyncModal();
@@ -1336,7 +1393,7 @@
         saveState();
         saveNotes();
         updateSyncStatsBar();
-        if (state.view === 'studio') { renderSidebar(); renderTopicDetail(); }
+        if (state.view === 'studio') { renderStudioSidebar(); renderTopicStage(); }
         else if (state.view === 'atlas') { renderAtlas(); }
         else if (state.view === 'flash') { renderFlashCard(); }
         closeSyncModal();
@@ -1369,7 +1426,7 @@
       document.getElementById('noteTextarea').value = '';
       showToast('已清空该考点备注');
       closeNoteModal();
-      renderTopicDetail();
+      renderTopicStage();
     }
 
     function saveState() {
@@ -1395,6 +1452,16 @@
       return CHAPTERS.find(c => c.id === chId) || CHAPTERS[0];
     }
 
+    function formatChLabel(ch) {
+      if (!ch) return '';
+      return ch.id === 0 ? '绪论' : `第${ch.id}章 · ${ch.title}`;
+    }
+
+    function formatChShort(ch) {
+      if (!ch) return '';
+      return ch.id === 0 ? '绪论' : `第${ch.id}章`;
+    }
+
     function getTopic(id) {
       return TOPICS.find(t => t.id === id) || TOPICS[0];
     }
@@ -1414,8 +1481,9 @@
     function switchView(view, topicId) {
       state.view = view;
       if (topicId) state.activeTopicId = topicId;
-      ['atlas', 'studio', 'flash'].forEach(v => {
-        document.getElementById('view-' + v).classList.toggle('hidden', v !== view);
+      ['atlas', 'studio', 'scholars', 'flash'].forEach(v => {
+        const el = document.getElementById('view-' + v);
+        if (el) el.classList.toggle('hidden', v !== view);
       });
       document.querySelectorAll('.view-btn').forEach(btn => {
         const active = btn.dataset.view === view;
@@ -1424,6 +1492,7 @@
       });
       if (view === 'atlas') renderAtlas();
       if (view === 'studio') { renderStudioSidebar(); renderTopicStage(); }
+      if (view === 'scholars') renderScholarsView();
       if (view === 'flash') { renderFlashView(); }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -1435,7 +1504,7 @@
       // Build SVG graph
       const svg = document.getElementById('atlasSvg');
       const links = [
-        [1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,10],[10,11],[11,12],[12,3]
+        [0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,10],[10,11],[11,12],[12,3]
       ];
       let html = `<defs>
         <filter id="glow"><feGaussianBlur stdDeviation="4" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
@@ -1479,7 +1548,7 @@
             stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${(circ * (1 - pct)).toFixed(1)}"
             transform="rotate(-90 ${ch.x} ${ch.y})"/>
           <circle class="node-core" cx="${ch.x}" cy="${ch.y}" r="${r}" fill="${ch.color}" fill-opacity="0.22" stroke="${ch.color}" stroke-width="2" filter="url(#glow)"/>
-          <text x="${ch.x}" y="${ch.y - 2}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--text)">${ch.id}章</text>
+          <text x="${ch.x}" y="${ch.y - 2}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--text)">${ch.id === 0 ? '绪论' : ch.id + '章'}</text>
           <text x="${ch.x}" y="${ch.y + 13}" text-anchor="middle" font-size="10" fill="var(--text-muted)">${done}/${chTopics.length}</text>
           <text x="${ch.x}" y="${ch.y + r + 20}" text-anchor="middle" font-size="11" font-weight="600" fill="var(--text)">${ch.title.length > 7 ? ch.title.slice(0, 7) + '…' : ch.title}</text>
         </g>`;
@@ -1494,7 +1563,7 @@
         const chTopics = TOPICS.filter(t => t.ch === chId);
         node.addEventListener('mouseenter', () => {
           document.getElementById('atlasHoverInfo').innerHTML = `
-            <div><span class="font-bold" style="color:${ch.color};">第${ch.id}章 ${ch.title}</span> <span class="muted">（PDF P${ch.page}起 · ${chTopics.length}个重点）</span>
+            <div><span class="font-bold" style="color:${ch.color};">${formatChLabel(ch)}</span> <span class="muted">（PDF P${ch.page}起 · ${chTopics.length}个重点）</span>
             <div class="mt-0.5 muted">${chTopics.map(t => t.title).join(' · ')}</div></div>
             <button class="px-3 py-1 rounded-lg text-white font-medium shrink-0" style="background:${ch.color};" onclick="switchView('studio','${chTopics[0].id}')">进入本章 →</button>`;
         });
@@ -1568,7 +1637,7 @@
             const ch = getChapter(t.ch);
             return `<button onclick="switchView('studio','${t.id}')" class="text-left p-3 rounded-xl soft-pill hover:border-indigo-400 transition">
               <div class="flex items-center justify-between text-[11px] mb-1">
-                <span style="color:${ch.color};" class="font-bold">第${ch.id}章 · ${t.page}</span>
+                <span style="color:${ch.color};" class="font-bold">${formatChShort(ch)} · ${t.page}</span>
                 <span>${state.mastered[t.id] ? '✅' : '○'}</span>
               </div>
               <div class="text-sm font-semibold">${t.title}</div>
@@ -1595,7 +1664,7 @@
         return `<div class="mb-2">
           <div class="flex items-center gap-1.5 px-2 py-1 text-[11px] font-bold" style="color:${ch.color};">
             <span class="w-1.5 h-1.5 rounded-full" style="background:${ch.color};"></span>
-            <span class="truncate">第${ch.id}章 ${ch.title}</span>
+            <span class="truncate">${formatChLabel(ch)}</span>
           </div>
           <div class="space-y-0.5 pl-2">
             ${ts.map(t => {
@@ -1653,7 +1722,7 @@
           <div class="relative flex flex-wrap items-start justify-between gap-3">
             <div>
               <div class="flex flex-wrap items-center gap-2 text-xs mb-2">
-                <span class="px-2.5 py-0.5 rounded-full font-bold text-white" style="background:${ch.color};">第${ch.id}章 · ${ch.title}</span>
+                <span class="px-2.5 py-0.5 rounded-full font-bold text-white" style="background:${ch.color};">${ch.id === 0 ? '绪论 · P18–25' : '第' + ch.id + '章 · ' + ch.title}</span>
                 <span class="px-2.5 py-0.5 rounded-full soft-pill font-medium">PDF ${t.page}</span>
                 <span class="px-2.5 py-0.5 rounded-full soft-pill">${t.tag}</span>
                 <span class="muted">${idx + 1} / ${TOPICS.length}</span>
@@ -1713,6 +1782,73 @@
     // =========================================================================
     function renderVisual(type, color) {
       switch (type) {
+        case 'adam_smith':
+          return `<div class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
+              <div class="md:col-span-5 rounded-2xl p-4 flex flex-col justify-between" style="background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.32);">
+                <div>
+                  <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold mb-2 text-amber-400" style="background:rgba(245,158,11,0.18);">英国古典经济学家 · PDF P18</div>
+                  <div class="text-lg font-extrabold">亚当·斯密（Adam Smith）</div>
+                  <div class="text-xs muted mt-1">《国民财富的性质和原因的研究》（《国富论》）</div>
+                </div>
+                <div class="mt-3 p-3 rounded-xl text-xs leading-relaxed" style="background:var(--bg-card);border:1px solid var(--border);">
+                  <div class="font-bold text-amber-400 mb-1">一国财富的两大决定因素</div>
+                  <div>① 有用劳动居民在总人口中的<b>比重</b></div>
+                  <div>② 劳动<b>熟练程度、技巧与判断力</b></div>
+                </div>
+              </div>
+              <div class="md:col-span-7 flex flex-col gap-2.5 justify-between">
+                <div class="text-xs font-bold text-amber-400">为什么同样人数分工后产量更高？（三大好处）</div>
+                <div class="p-3 rounded-xl soft-pill flex items-center gap-3 text-xs">
+                  <span class="w-7 h-7 rounded-lg flex items-center justify-center font-extrabold text-white shrink-0" style="background:#f59e0b;">1</span>
+                  <div><b class="text-amber-400">重复简单操作</b> → 提高劳动熟练程度与劳动效率</div>
+                </div>
+                <div class="p-3 rounded-xl soft-pill flex items-center gap-3 text-xs">
+                  <span class="w-7 h-7 rounded-lg flex items-center justify-center font-extrabold text-white shrink-0" style="background:#10b981;">2</span>
+                  <div><b class="text-emerald-400">减少工序转换</b> → 节省从一种工作转到另一种工作损失的时间</div>
+                </div>
+                <div class="p-3 rounded-xl soft-pill flex items-center gap-3 text-xs">
+                  <span class="w-7 h-7 rounded-lg flex items-center justify-center font-extrabold text-white shrink-0" style="background:#6366f1;">3</span>
+                  <div><b class="text-indigo-400">简化与工具专门化</b> → 创造新工具、改进设备（一人抵多人）</div>
+                </div>
+              </div>
+            </div>
+            <div class="p-3 rounded-2xl text-xs text-center font-semibold" style="background:rgba(99,102,241,0.12);border:1px solid rgba(99,102,241,0.3);">
+              由此引出群体活动管理的两大基本议题：<span class="text-indigo-400 font-extrabold">分工</span> ＋ <span class="text-emerald-400 font-extrabold">协作</span>
+            </div>
+          </div>`;
+
+        case 'scientific_thinking':
+          const thoughts = [
+            { svg: '<path d="M5 12h14M13 6l6 6-6 6"/>', name: '战略思维', c: '#6366f1', tag: '整体 · 长期 · 系统', desc: '“高瞻远瞩、统揽全局”，站得高、看得远，把握总体趋势和方向，透过现象把握本质与规律。' },
+            { svg: '<path d="M19 12H5M11 6l-6 6 6 6"/>', name: '历史思维', c: '#0ea5e9', tag: '以史为鉴 · 知古鉴今', desc: '用历史眼光追踪管理与组织演进规律，既汲取成熟国外理论，也探索传统文化对当今管理的启示。' },
+            { svg: '<path d="M4 9h16M16 5l4 4-4 4M20 15H4M8 11l-4 4 4 4"/>', name: '辩证思维', c: '#10b981', tag: '承认 · 分析 · 解决矛盾', desc: '在对立统一中找准关键与重点，统筹兼顾个人/组织、局部/整体利益，实现组织和谐发展。' },
+            { svg: '<path d="M8.5 19V5M4.5 9l4-4 4 4M15.5 5v14M11.5 15l4 4 4-4"/>', name: '创新思维', c: '#ec4899', tag: '破除迷信 · 敢为人先', desc: '熊彼特：企业经营是生产要素组合的过程，企业家核心职能是不断寻求新组合、新工具与新方法。' },
+            { svg: '<path d="M5 16h14"/>', name: '底线思维', c: '#f59e0b', tag: '合规合法 · 预估最坏', desc: '经营守住道德与法律框架；定目标时同时界定可接受的不利结果范围，提前做好预案、临危不乱。' },
+          ];
+          const activeIdx = typeof state.thinkingIdx === 'number' ? state.thinkingIdx : 0;
+          const curT = thoughts[activeIdx];
+          return `<div class="space-y-4">
+            <div class="text-[11px] muted text-center">灵感来源：教材 PDF P24 页脚手写速记符号（点击切换五种思维详解）</div>
+            <div class="grid grid-cols-5 gap-1.5 sm:gap-2">
+              ${thoughts.map((th, i) => `
+                <button onclick="state.thinkingIdx=${i};renderTopicStage();" class="rounded-2xl py-3 px-1 sm:p-3 flex flex-col items-center justify-center gap-1.5 text-center transition ${i===activeIdx ? 'scale-[1.03] shadow-lg text-white' : 'soft-pill hover:border-slate-400'}" style="${i===activeIdx ? `background:${th.c};border-color:${th.c};` : ''}">
+                  <svg class="w-6 h-6 sm:w-7 sm:h-7 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${th.svg}</svg>
+                  <div class="text-[11px] sm:text-xs font-bold leading-tight">${th.name}</div>
+                </button>`).join('')}
+            </div>
+            <div class="rounded-2xl p-4 sm:p-5 transition" style="background:${curT.c}16;border:1px solid ${curT.c}55;">
+              <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                <span class="inline-flex items-center gap-1.5 text-lg font-extrabold" style="color:${curT.c};">
+                  <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${curT.svg}</svg>
+                  <span>${curT.name}</span>
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold" style="background:${curT.c}24;color:${curT.c};">${curT.tag}</span>
+              </div>
+              <p class="text-xs sm:text-sm leading-relaxed">${curT.desc}</p>
+            </div>
+          </div>`;
+
         case 'org_features':
           return `<div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
             <svg viewBox="0 0 360 220" class="w-full max-w-md mx-auto"><defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="${color}"/></marker></defs>
@@ -2602,7 +2738,7 @@
         CHAPTERS.forEach(ch => {
           const opt = document.createElement('option');
           opt.value = String(ch.id);
-          opt.textContent = `第${ch.id}章 ${ch.title}`;
+          opt.textContent = `${formatChLabel(ch)}`;
           sel.appendChild(opt);
         });
       }
@@ -2634,7 +2770,7 @@
 
       document.getElementById('flashFront').innerHTML = `
         <div class="flex items-center justify-between text-xs">
-          <span class="px-2.5 py-0.5 rounded-full font-bold text-white" style="background:${ch.color};">第${ch.id}章 · ${ch.title}</span>
+          <span class="px-2.5 py-0.5 rounded-full font-bold text-white" style="background:${ch.color};">${ch.id === 0 ? '绪论 · P18–25' : '第' + ch.id + '章 · ' + ch.title}</span>
           <span class="muted">PDF ${t.page} ${done?'✅':''}</span>
         </div>
         <div class="text-center my-6">
@@ -2762,6 +2898,210 @@
         if (e.key === 'ArrowRight') stepTopic(1);
         if (e.key === 'ArrowLeft') stepTopic(-1);
       }
+    });
+
+
+    // =========================================================================
+    // 8. SCHOLARS LOGICAL AXIS (全书重要人物逻辑轴)
+    // =========================================================================
+    const SCHOLAR_CLUSTERS = [
+      {
+        id: 'c1',
+        step: '01',
+        era: '先秦 — 19世纪',
+        color: '#f59e0b',
+        title: '思想萌芽：古代先哲与早期工厂先驱',
+        axisLabel: '① 萌芽与分工',
+        logic: '在系统管理理论诞生前，中国先哲从治国理政出发提出“道、人、谋、法”，西方工厂先驱则率先关注“人的处境”与“劳动分工”。',
+        people: [
+          { name: '老子 · 管子', en: '先秦道家/管学', rel: '顺道无为', work: '“道法自然” / 《管子》', page: 'P14–15', achieve: '强调辨道顺道、按客观规律办事，“无为”是让规则自转而非放任不管。' },
+          { name: '孔子', en: '先秦儒家', rel: '重人求和', work: '《论语》', page: 'P15, P200', achieve: '民本思想与“和为贵”，主张以道德规范与教育引导成员实现人和。' },
+          { name: '孙子 · 范蠡', en: '先秦兵家/商圣', rel: '预谋慎战', work: '《孙子兵法》 / 待乏原则', page: 'P15–16', achieve: '未战先算、谋定后动、“不战而屈人之兵”；范蠡提出预测供需的“待乏”原则。' },
+          { name: '韩非子', en: '先秦法家', rel: '依法治理', work: '《韩非子》', page: 'P16–17', achieve: '对比人治与法治低效，主张“明法、一法、常法”建立稳定秩序。' },
+          { name: '罗伯特·欧文', en: 'Robert Owen', rel: '承前启后 · 人事先驱', work: '19世纪初工厂改革', page: 'P18', achieve: '“现代人事管理创始人”，改善工人食宿环境、限制工时、禁止体罚。' },
+          { name: '亚当·斯密', en: 'Adam Smith', rel: '分工逻辑 →', work: '《国富论》', page: 'P18', topicId: 't0-1', achieve: '阐明劳动分工三大好处：提高熟练度、节省转换时间、促成专用工具发明。' },
+          { name: '查尔斯·巴贝奇', en: 'Charles Babbage', rel: '→ 延伸斯密', work: '《论机器与制造业的经济业》(1832)', page: 'P18–19', achieve: '指出分工不仅提升效率，还能按工序难度分级付薪，显著降低工资支出。' },
+        ]
+      },
+      {
+        id: 'c2',
+        step: '02',
+        era: '20世纪初',
+        color: '#6366f1',
+        title: '古典管理三巨头：效率 · 原则 · 科层',
+        axisLabel: '② 古典三巨头',
+        logic: '三人在不同层级同时把管理推向科学化：泰勒抓车间作业效率，法约尔抓高层一般原则，韦伯抓理想的科层制度。',
+        people: [
+          { name: '弗雷德里克·泰勒', en: 'Frederick Taylor', rel: '车间层 · 科学管理之父', work: '《科学管理原理》(1911)', page: 'P53–56', topicId: 't2-1', achieve: '装锹实验（21.5磅）、工时与动作标准化、差别计件工资制、计划与执行分离、职能工长制、例外原则。' },
+          { name: '亨利·法约尔', en: 'Henri Fayol', rel: '全组织 · 一般管理', work: '《工业管理与一般管理》(1916)', page: 'P57–60', topicId: 't2-2', achieve: '区分“经营”6职能与“管理”5要素（计划、组织、指挥、协调、控制），提出灵活运用的14条管理原则与“联系板”。' },
+          { name: '马克斯·韦伯', en: 'Max Weber', rel: '制度层 · 组织理论之父', work: '科层组织与权力类型', page: 'P61–62, P103', achieve: '论证理想科层组织，区分传统型、个人魅力型与法理型权力；并揭示“工具理性与价值理性”的对立。' },
+        ]
+      },
+      {
+        id: 'c3',
+        step: '03',
+        era: '1930s — 1960s',
+        color: '#10b981',
+        title: '人本与激励谱系：人性假设 → 需要 → 过程与强化',
+        axisLabel: '③ 人本与激励',
+        logic: '从梅奥打破“经济人”迷思开始，学者们沿着两条紧扣的链条推进：①重新认识人性假设（X/Y/复杂人）；②建立需要、期望、公平、强化等激励工具。',
+        people: [
+          { name: '乔治·梅奥', en: 'Elton Mayo', rel: '起点 · 行为科学', work: '霍桑实验 / 《工业文明的人类问题》(1933)', page: 'P20, P156, P227', topicId: 't6-7', achieve: '发现“社会人”假设、非正式组织与士气的重要性，开启管理研究关注“人”的转向。' },
+          { name: '道格拉斯·麦格雷戈', en: 'Douglas McGregor', rel: '→ 人性二分', work: '《企业的人性面》', page: 'P227–228', topicId: 't10-2', achieve: '系统对比 X 理论（经济人假设：懒惰需强制）与 Y 理论（自我实现人假设：主动可自控）。' },
+          { name: '埃德加·沙因', en: 'Edgar Schein', rel: '→ 整合升华', work: '《组织心理学》(1965)', page: 'P228', topicId: 't10-2', achieve: '提出“复杂人”假设，指出人的需要因年龄、角色与环境而异，无放之四海而皆准的单一人性观。' },
+          { name: '亚伯拉罕·马斯洛', en: 'Abraham Maslow', rel: '内容型 · 需要起点', work: '《人类激励理论》(1943) / 《动机与人格》', page: 'P230–232', topicId: 't10-3', achieve: '提出生理、安全、社交、尊重、自我实现五层次需要模型，强调需要呈“重叠波浪”演进，未满足者才激励人。' },
+          { name: '弗雷德里克·赫茨伯格', en: 'Frederick Herzberg', rel: '↔ 呼应马斯洛', work: '匹兹堡203人调研 (1959)', page: 'P232–233', topicId: 't10-4', achieve: '提出双因素理论：保健因素（工资、环境等）只能消除不满，激励因素（成就、成长等）才能产生满意。' },
+          { name: '戴维·麦克利兰', en: 'David McClelland', rel: '↔ 高层次需要', work: '《有成就的社会》(1961)', page: 'P233–234', achieve: '提出成就、权力与亲和三种高层次需要，强调成就需要可通过教育与环境后天培养。' },
+          { name: '约翰·亚当斯', en: 'J. S. Adams', rel: '过程型 · 社会比较', work: '《社会交换中的不公平》(1965)', page: 'P234–236', achieve: '公平理论：满意度取决于相对报酬 (OP/IP) 与他人（横向）及自己过去（纵向）的比较。' },
+          { name: '维克托·弗鲁姆', en: 'Victor Vroom', rel: '过程型 · 概率期望', work: '《工作与激励》(1964)', page: 'P236–237', topicId: 't10-5', achieve: '期望理论：提出核心公式 M = V × E（激励力 = 效价 × 期望值），需理顺努力—绩效—奖励—满足链条。' },
+          { name: '爱德温·洛克', en: 'Edwin Locke', rel: '过程型 · 目标驱动', work: '目标设置理论 (1968)', page: 'P237–238', achieve: '指出目标明确性、适当难度、责任清晰度与接受度共同决定个人努力与绩效。' },
+          { name: 'B.F. 斯金纳', en: 'B. F. Skinner', rel: '强化型 · 行为修正', work: '操作性条件反射', page: 'P238–239', achieve: '行为强化理论：通过正强化、负强化、惩罚与自然消退四种结果塑造和固化组织行为。' },
+        ]
+      },
+      {
+        id: 'c4',
+        step: '04',
+        era: '1938 — 1990s',
+        color: '#0ea5e9',
+        title: '组织系统、决策、战略与实施工具群',
+        axisLabel: '④ 组织·决策·战略',
+        logic: '这组学者共同构建了“把组织当系统看 → 分析环境 → 科学决策 → 设计结构 → 推进计划”的完整中枢骨架。',
+        people: [
+          { name: '切斯特·巴纳德', en: 'Chester Barnard', rel: '系统学派奠基', work: '《经理人员的职能》(1938)', page: 'P35, P63–65, P155', topicId: 't6-7', achieve: '社会系统学派创始人，提出正式组织协作三要素（协作意愿、共同目标、信息沟通）与权威接受论。' },
+          { name: '赫伯特·西蒙', en: 'Herbert Simon', rel: '→ 决策学派核心', work: '1979年诺贝尔经济学奖', page: 'P66–68, P99', topicId: 't3-2', achieve: '提出“管理就是决策”、有限理性与“令人满意”准则，区分程序化与非程序化决策。' },
+          { name: '哈罗德·孔茨', en: 'Harold Koontz', rel: '↔ 整合学派视角', work: '《管理学》', page: 'P21, P61, P185', topicId: 't8-1', achieve: '概括战后管理学派林立为“管理理论的丛林”，并称组织文化为影响各项职能的“管理之魂”。' },
+          { name: '亨利·明茨伯格', en: 'Henry Mintzberg', rel: '→ 结构与角色', work: '《组织的结构》 / 《经理工作的性质》', page: 'P68–70, P215–216', achieve: '归纳6种协调机制、6大组织构成与7种结构形态，以及经理3大类（人际、信息、决策）10种角色。' },
+          { name: '阿尔弗雷德·斯隆', en: 'Alfred Sloan', rel: '结构实践 · M型', work: '通用汽车改组 (1924)', page: 'P149', achieve: '创立事业部制（M型组织/斯隆模型），确立“集中决策、分散经营”并以 ROI 考核分部。' },
+          { name: '阿尔弗雷德·钱德勒', en: 'Alfred Chandler', rel: '→ 战略定结构', work: '企业史研究', page: 'P136–137', achieve: '提出著名命题“结构服从战略”，归纳数量扩大、地区开拓、纵向联合、产品多样化四阶段。' },
+          { name: '琼·伍德沃德', en: 'Joan Woodward', rel: '↔ 技术定结构', work: '三类生产技术对比', page: 'P137–138', achieve: '区分单件小批量、大批量（偏机械式）与流程生产（偏有机式）对应的组织结构特征。' },
+          { name: '伯恩斯 & 斯托克', en: 'Burns & Stalker', rel: '↔ 环境定结构', work: '机械式 vs 有机式', page: 'P136, P144–146', topicId: 't6-5', achieve: '提出稳定环境适配机械式组织，动荡不确定环境适配灵活的有机式组织。' },
+          { name: '杰克·韦尔奇', en: 'Jack Welch', rel: '→ 边界消融', work: '无边界组织理念', page: 'P153', topicId: 't6-6', achieve: '最早提出“无边界组织”概念，主张淡化组织横向、纵向与外部边界以提升敏捷度。' },
+          { name: '迈克尔·波特', en: 'Michael Porter', rel: '环境分析 · 微观', work: '《竞争战略》五力模型', page: 'P96–97', achieve: '提出行业五种力量模型：潜在进入者、替代品、买方议价、卖方议价与现有竞争者。' },
+          { name: '肯尼斯·安德鲁斯', en: 'Kenneth Andrews', rel: '↔ 环境分析 · 综合', work: '哈佛大学 SWOT 框架', page: 'P98', topicId: 't4-3', achieve: '提出 SWOT 综合分析法，将内部优势/劣势与外部机会/威胁放入二维矩阵匹配方案。' },
+          { name: '罗伯特·邓肯', en: 'Robert Duncan', rel: '↔ 环境不确定性', work: '二维评估模型', page: 'P104–105', achieve: '从变化程度（静态—动态）与复杂程度（简单—复杂）评估决策环境的不确定性。' },
+          { name: '彼得·德鲁克', en: 'Peter Drucker', rel: '实施工具 · MBO', work: '《管理的实践》(1954)', page: 'P118–120', topicId: 't5-3', achieve: '提出目标管理（MBO），强调上下参与制定目标、注重成果与自我控制。' },
+          { name: '威廉·戴明', en: 'W. Edwards Deming', rel: '→ 持续改进闭环', work: 'PDCA 循环（戴明环）', page: 'P123–124', topicId: 't5-4', achieve: '创立计划—实施—检查—改进（PDCA）四阶段爬坡式上升循环，关键在 A（改进与标准化）。' },
+        ]
+      },
+      {
+        id: 'c5',
+        step: '05',
+        era: '1930s — 1990s',
+        color: '#ec4899',
+        title: '领导理论演进链：行为 → 情境/关系 → 权变 → 文化',
+        axisLabel: '⑤ 领导权变链',
+        logic: '因“好领导的共同特质”难以定论，研究一路从领导者行为风格走向匹配下属成熟度、领导成员关系、情境有利性及跨文化维度。',
+        people: [
+          { name: '库尔特·勒温', en: 'Kurt Lewin', rel: '行为起点 · 三风格', work: '爱荷华大学研究', page: 'P206', achieve: '区分独裁型、民主型与放任型三种领导方式，发现民主型综合效果最佳。' },
+          { name: '坦南鲍姆 & 施密特', en: 'Tannenbaum & Schmidt', rel: '→ 连续谱系', work: '领导行为连续统一体', page: 'P206–207', achieve: '将领导方式刻画为从“以老板为中心”到“以下属为中心”的连续选择空间。' },
+          { name: '布莱克 & 莫顿', en: 'Blake & Mouton', rel: '→ 二维网格', work: '《管理方格》(1964)', page: 'P208–210', achieve: '用“关心生产 × 关心人”（9×9）划分五种典型风格，推崇 (9,9) 团队型管理。' },
+          { name: '赫塞 & 布兰查德', en: 'Hersey & Blanchard', rel: '→ 情境匹配', work: '情境领导模型 (SLM)', page: 'P211–213', topicId: 't9-2', achieve: '按下属成熟度 R1–R4 动态匹配告知（S1）、推销（S2）、参与（S3）、授权（S4）四种风格。' },
+          { name: '格雷恩 & 乌尔-比恩', en: 'Graen & Uhl-Bien', rel: '↔ 关系差异', work: '领导—成员交换 (LMX)', page: 'P213–215', topicId: 't9-3', achieve: '揭示领导因时间精力有限会区分圈内人与圈外人，经角色发现—开发—实现三阶段演进。' },
+          { name: '弗雷德·费德勒', en: 'Fred Fiedler', rel: '→ 首个综合权变', work: '权变领导模型 (1967)', page: 'P217–219', topicId: 't9-4', achieve: '提出领导风格（LPC 问卷）难改变，应与关系、任务结构、职位权力组成的 8 种情境匹配。' },
+          { name: '罗伯特·豪斯', en: 'Robert House', rel: '↔ 灵活调风格', work: '路径—目标理论 (1996)', page: 'P219–221', topicId: 't9-5', achieve: '领导可切换指示、支持、参与、成就导向 4 种行为，适配下属特征与环境因素以清障赋能。' },
+          { name: '莫尔斯 & 洛什', en: 'Morse & Lorsch', rel: '↔ 呼应复杂人', work: '超 Y 理论 (1970)', page: 'P66, P229', achieve: '认为组织形式与领导方式必须结合任务性质、人员需要和素质来权变调整。' },
+          { name: '吉尔特·霍夫斯泰德', en: 'Geert Hofstede', rel: '→ 跨文化情境', work: '文化五维度理论', page: 'P185, P222', achieve: '把文化比喻为“心理程序”，提出权力距离、不确定性回避、阳刚/娇柔等维度指导跨文化领导。' },
+        ]
+      },
+      {
+        id: 'c6',
+        step: '06',
+        era: '1980s — 当代',
+        color: '#f43f5e',
+        title: '当代变革、流程再造与沟通冲突管理',
+        axisLabel: '⑥ 当代变革与沟通',
+        logic: '面对剧烈变化的外部环境与制度约束，组织既要重塑流程与合法性，也要驾驭沟通障碍与适度冲突。',
+        people: [
+          { name: '迪马吉奥 & 鲍威尔 / 迈耶', en: 'DiMaggio, Powell & Meyer', rel: '制度视角 · 趋同', work: '新制度学派 (1977/1983)', page: 'P72–74', achieve: '解释不同组织为何越长越像：追求合法性驱动强迫性、模仿性与社会规范性三种趋同机制。' },
+          { name: '哈默 & 钱皮', en: 'Hammer & Champy', rel: '技术视角 · 再造', work: '《企业再造》 (BPR)', page: 'P75–76', topicId: 't2-3', achieve: '提出业务流程再造：以顾客满意为目标，围绕成本、质量、服务与速度彻底重设计流程。' },
+          { name: '肯尼斯·托马斯', en: 'Kenneth Thomas', rel: '冲突应对二维', work: '冲突处理二维模式 (1992)', page: 'P254, P259–261', topicId: 't11-5', achieve: '以“坚持己见 × 合作性”划分竞争、合作、回避、迁就、妥协五种冲突处理策略。' },
+          { name: '斯蒂芬·罗宾斯', en: 'Stephen Robbins', rel: '↔ 过程与倾听', work: '《管理学》/《组织行为学》', page: 'P253–254', topicId: 't11-4', achieve: '总结积极倾听八步骤，并将冲突发展划分为潜在对立、认知个性化、行为意向、行为、结果五阶段。' },
+        ]
+      }
+    ];
+
+    function setScholarCluster(id) {
+      state.scholarCluster = id;
+      renderScholarsView();
+    }
+
+    function renderScholarsView() {
+      const ribbon = document.getElementById('scholarAxisRibbon');
+      const timeline = document.getElementById('scholarsTimeline');
+      if (!ribbon || !timeline) return;
+
+      const totalPeople = SCHOLAR_CLUSTERS.reduce((sum, c) => sum + c.people.length, 0);
+      ribbon.innerHTML = [
+        `<button onclick="setScholarCluster('all')" class="px-3 py-1.5 rounded-full text-xs font-bold transition ${state.scholarCluster === 'all' ? 'text-white bg-indigo-600' : 'soft-pill hover:border-indigo-400'}">全部 (${totalPeople})</button>`,
+        ...SCHOLAR_CLUSTERS.map(c => {
+          const active = state.scholarCluster === c.id;
+          return `<button onclick="setScholarCluster('${c.id}')" class="px-3 py-1.5 rounded-full text-xs font-semibold transition flex items-center gap-1.5 ${active ? 'text-white' : 'soft-pill hover:border-slate-400'}" style="${active ? `background:${c.color};` : ''}"><span class="w-2 h-2 rounded-full shrink-0" style="background:${active ? '#fff' : c.color};"></span><span>${c.axisLabel}</span></button>`;
+        })
+      ].join('<span class="muted text-xs hidden sm:inline">→</span>');
+
+      const q = (state.scholarQuery || '').trim().toLowerCase();
+      const clusters = SCHOLAR_CLUSTERS.filter(c => state.scholarCluster === 'all' || c.id === state.scholarCluster);
+
+      const blocks = clusters.map((c, idx) => {
+        const matched = q
+          ? c.people.filter(p => `${p.name} ${p.en} ${p.rel} ${p.work} ${p.achieve}`.toLowerCase().includes(q))
+          : c.people;
+        if (q && matched.length === 0) return '';
+
+        const connector = idx < clusters.length - 1
+          ? `<div class="hidden sm:flex flex-col items-center my-1" aria-hidden="true">
+               <div class="w-0.5 h-5" style="background:linear-gradient(to bottom, ${c.color}, ${clusters[idx + 1].color});opacity:0.65;"></div>
+               <div class="w-2.5 h-2.5 rotate-45 -mt-1.5 border-r-2 border-b-2" style="border-color:${clusters[idx + 1].color};opacity:0.8;"></div>
+             </div>`
+          : '';
+
+        const cards = matched.map(p => {
+          const jumpBtn = p.topicId
+            ? `<button onclick="switchView('studio', '${p.topicId}')" class="px-2 py-0.5 rounded-lg text-[10px] font-bold transition shrink-0 hover:opacity-90" style="background:${c.color}22;color:${c.color};border:1px solid ${c.color}55;" title="跳转到沉浸精读">考点 ${p.page} ↗</button>`
+            : `<span class="px-2 py-0.5 rounded-lg text-[10px] soft-pill muted shrink-0">${p.page}</span>`;
+          return `<div class="rounded-2xl p-3.5 sm:p-4 flex flex-col gap-2 transition hover:-translate-y-0.5" style="background:var(--bg-soft);border:1px solid var(--border);border-left:3px solid ${c.color};">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-baseline gap-1.5">
+                  <span class="font-extrabold text-sm sm:text-[15px]">${p.name}</span>
+                  <span class="text-[11px] muted truncate">${p.en}</span>
+                </div>
+                <div class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold" style="background:${c.color}18;color:${c.color};">${p.rel}</div>
+              </div>
+              ${jumpBtn}
+            </div>
+            <div class="text-[11px] muted font-medium">代表作/标签：${p.work}</div>
+            <p class="text-xs leading-relaxed">${p.achieve}</p>
+          </div>`;
+        }).join('');
+
+        return `<div>
+          <article class="card rounded-3xl p-4 sm:p-6 space-y-4" style="border-top:3px solid ${c.color};">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-2xl flex items-center justify-center font-extrabold text-sm text-white shrink-0 shadow-lg" style="background:${c.color};">${c.step}</div>
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h3 class="text-base sm:text-lg font-extrabold">${c.title}</h3>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] soft-pill muted">${c.era}</span>
+                  </div>
+                  <p class="text-xs muted mt-1 leading-relaxed max-w-3xl">${c.logic}</p>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-xl text-[11px] font-bold shrink-0" style="background:${c.color}18;color:${c.color};">${matched.length} 位/组</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">${cards}</div>
+          </article>
+          ${connector}
+        </div>`;
+      }).filter(Boolean).join('');
+
+      timeline.innerHTML = blocks || `<div class="card rounded-3xl p-10 text-center muted text-sm">没有找到匹配「${state.scholarQuery}」的人物，换个关键词试试吧。</div>`;
+    }
+
+    document.getElementById('scholarSearchInput')?.addEventListener('input', e => {
+      state.scholarQuery = e.target.value;
+      renderScholarsView();
     });
 
     // Boot
