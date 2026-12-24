@@ -193,7 +193,7 @@
           </svg>
           <span id="progressText">0/49</span>
         </div>
-        <button id="syncBtn" onclick="openSyncModal()" class="px-2.5 h-9 rounded-xl soft-pill flex items-center gap-1 text-xs font-semibold hover:border-sky-400 transition shrink-0" title="多设备同步备注与进度"><span>☁️</span><span class="hidden sm:inline">同步</span></button>
+        <button id="syncBtn" onclick="openSyncModal()" class="px-2.5 h-9 rounded-xl soft-pill flex items-center gap-1.5 text-xs font-semibold hover:border-sky-400 transition shrink-0" title="多设备联网自动同步"><span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span><span id="cloudStatusText" class="hidden sm:inline">云同步</span></button>
         <button id="themeToggle" class="w-9 h-9 rounded-xl soft-pill flex items-center justify-center text-sm hover:border-indigo-400 transition" title="切换深浅主题">🌙</button>
       </div>
     </div>
@@ -379,48 +379,81 @@
     </div>
   </div>
 
-  <!-- In-page Multi-device Sync Modal -->
+  <!-- In-page Multi-device Cloud Sync Modal -->
   <div id="syncModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background:rgba(2,6,23,0.72);backdrop-filter:blur(6px);" onclick="if(event.target===this) closeSyncModal()">
     <div class="glass-card rounded-3xl w-full max-w-lg p-5 shadow-2xl max-h-[90vh] overflow-y-auto" style="border:1px solid var(--border);background:var(--bg-card);">
       <div class="flex items-start justify-between gap-3 mb-3">
         <div class="min-w-0">
-          <div class="text-[11px] font-semibold text-sky-400 tracking-wide mb-0.5">多设备同步 · 免登录</div>
-          <h3 class="text-base font-extrabold">同步备注与掌握进度</h3>
+          <div class="text-[11px] font-semibold text-sky-400 tracking-wide mb-0.5">多设备联网自动共享 · Firebase REST</div>
+          <h3 class="text-base font-extrabold">☁️ 云端自动同步</h3>
         </div>
         <button onclick="closeSyncModal()" aria-label="关闭" class="w-8 h-8 rounded-full soft-pill flex items-center justify-center text-sm font-bold shrink-0 hover:border-slate-400">×</button>
       </div>
 
-      <div id="syncStatsBar" class="mb-4 p-3 rounded-2xl flex flex-wrap items-center justify-between gap-2 text-xs" style="background:rgba(14,165,233,0.10);border:1px solid rgba(14,165,233,0.28);"></div>
+      <div id="syncStatsBar" class="mb-3 p-3 rounded-2xl flex flex-wrap items-center justify-between gap-2 text-xs" style="background:rgba(14,165,233,0.10);border:1px solid rgba(14,165,233,0.28);"></div>
+      <div id="syncLinkBanner" class="hidden mb-3 p-3 rounded-2xl text-xs leading-relaxed" style="background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.32);color:var(--text);"></div>
 
-      <div id="syncLinkBanner" class="hidden mb-4 p-3 rounded-2xl text-xs leading-relaxed" style="background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.32);color:var(--text);"></div>
-
-      <!-- Export section -->
-      <div class="space-y-2 mb-4">
-        <div class="text-xs font-bold">1. 把本机数据发到其他设备</div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <button onclick="copySyncCode()" class="px-3 py-2.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 transition">复制同步码</button>
-          <button onclick="copySyncLink()" class="px-3 py-2.5 rounded-xl text-xs font-bold text-white bg-sky-600 hover:bg-sky-500 transition">复制同步链接</button>
-          <button onclick="exportSyncFile()" class="px-3 py-2.5 rounded-xl text-xs font-bold soft-pill hover:border-emerald-400 transition">导出 .json 文件</button>
-        </div>
-        <p class="text-[11px] muted leading-relaxed">把「同步链接」发到微信/备忘录，在另一台设备打开即可一键合并；若备注很多导致链接较长，建议使用「复制同步码」或「导出 .json 文件」。</p>
-      </div>
-
-      <!-- Import section -->
-      <div class="space-y-2 pt-3" style="border-top:1px solid var(--border);">
+      <!-- Cloud Auto-Sync Config -->
+      <div class="p-3.5 rounded-2xl space-y-2.5 mb-4" style="background:var(--bg-soft);border:1px solid var(--border);">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-bold">2. 导入其他设备的同步数据</span>
-          <label class="px-2.5 py-1 rounded-lg text-[11px] font-semibold soft-pill hover:border-sky-400 cursor-pointer transition">
-            选择 .json 文件
-            <input id="syncFileInput" type="file" accept=".json,application/json" class="hidden" onchange="importSyncFile(event)" />
-          </label>
+          <span class="text-xs font-bold">自动同步通道（配置一次，联网即共享）</span>
+          <span id="cloudBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="background:rgba(245,158,11,0.18);color:#fbbf24;">待配置</span>
         </div>
-        <textarea id="syncCodeInput" rows="4" placeholder="在此粘贴同步码或完整的同步链接（#sync=...）……" class="w-full rounded-2xl p-3 text-xs leading-relaxed outline-none resize-none transition font-mono" style="background:var(--bg-soft);border:1px solid var(--border);color:var(--text);"></textarea>
-        <div class="flex flex-wrap items-center justify-end gap-2">
-          <button onclick="applySyncImport('overwrite')" class="px-3 py-2 rounded-xl text-xs font-semibold soft-pill text-rose-400 hover:border-rose-400 transition">覆盖本机</button>
-          <button onclick="applySyncImport('merge')" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 transition">智能合并（推荐）</button>
+        <div class="space-y-2">
+          <div>
+            <label class="block text-[11px] muted mb-1">Firebase Realtime Database 地址</label>
+            <input id="cloudDbUrlInput" type="url" placeholder="https://你的项目-default-rtdb.asia-southeast1.firebasedatabase.app" class="w-full rounded-xl px-3 py-2 text-xs outline-none font-mono" style="background:var(--bg-card);border:1px solid var(--border);color:var(--text);" />
+          </div>
+          <div>
+            <label class="block text-[11px] muted mb-1">专属同步空间号（同一空间号的多设备自动互通）</label>
+            <input id="cloudRoomInput" type="text" placeholder="sjd1dgzdx" class="w-full rounded-xl px-3 py-2 text-xs outline-none font-mono" style="background:var(--bg-card);border:1px solid var(--border);color:var(--text);" />
+          </div>
         </div>
-        <p class="text-[11px] muted leading-relaxed">智能合并会保留两边所有「已掌握」记录，并把对方的备注合入本机（同一考点有不同备注时以导入内容为准）。</p>
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <button onclick="saveCloudConfig()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 transition">保存并立即同步</button>
+          <button onclick="copyCloudBindLink()" class="px-3 py-2 rounded-xl text-xs font-bold soft-pill hover:border-sky-400 transition">复制一键绑定链接</button>
+          <button onclick="manualCloudSyncNow()" class="px-3 py-2 rounded-xl text-xs font-semibold soft-pill hover:border-emerald-400 transition">↻ 立即刷新</button>
+          <button onclick="disconnectCloud()" class="px-2.5 py-2 rounded-xl text-xs muted hover:text-rose-400 transition ml-auto">断开</button>
+        </div>
+        <p id="cloudLastSyncText" class="text-[11px] muted leading-relaxed">启用后，每次修改备注或标记已掌握都会自动上传；另一台设备打开网页、切回前台或每 30 秒会自动拉取最新内容。</p>
       </div>
+
+      <!-- Quick Setup Guide -->
+      <details class="mb-3 rounded-2xl px-3.5 py-2.5 text-[11px] muted leading-relaxed" style="border:1px solid var(--border);">
+        <summary class="cursor-pointer font-bold text-xs" style="color:var(--text);">📖 3 分钟免费开通云端空间教程</summary>
+        <ol class="list-decimal pl-4 mt-2 space-y-1">
+          <li>打开 <span class="font-mono">console.firebase.google.com</span>，用 Google 账号免费新建一个项目。</li>
+          <li>左侧进入「Build → Realtime Database」→ 点击「Create Database」→ 选「Test mode」创建。</li>
+          <li>复制页面顶部的数据库网址（以 <span class="font-mono">.firebasedatabase.app</span> 结尾）粘贴到上方输入框，点击「保存并立即同步」。</li>
+          <li>点「复制一键绑定链接」发到手机或平板打开一次，以后所有设备只要联网就会自动共享备注和进度。</li>
+        </ol>
+      </details>
+
+      <!-- Collapsible Offline Fallback -->
+      <details class="rounded-2xl px-3.5 py-2.5" style="border:1px solid var(--border);">
+        <summary class="cursor-pointer text-xs font-bold muted">备用：离线同步码 / JSON 文件备份</summary>
+        <div class="pt-3 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button onclick="copySyncCode()" class="px-3 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 transition">复制同步码</button>
+            <button onclick="copySyncLink()" class="px-3 py-2 rounded-xl text-xs font-bold text-white bg-sky-600 hover:bg-sky-500 transition">复制同步链接</button>
+            <button onclick="exportSyncFile()" class="px-3 py-2 rounded-xl text-xs font-bold soft-pill hover:border-emerald-400 transition">导出 .json</button>
+          </div>
+          <div class="space-y-2 pt-2" style="border-top:1px solid var(--border);">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold">导入离线备份</span>
+              <label class="px-2.5 py-1 rounded-lg text-[11px] font-semibold soft-pill hover:border-sky-400 cursor-pointer transition">
+                选择 .json 文件
+                <input id="syncFileInput" type="file" accept=".json,application/json" class="hidden" onchange="importSyncFile(event)" />
+              </label>
+            </div>
+            <textarea id="syncCodeInput" rows="3" placeholder="在此粘贴同步码或 #sync=... 链接……" class="w-full rounded-2xl p-2.5 text-xs leading-relaxed outline-none resize-none transition font-mono" style="background:var(--bg-soft);border:1px solid var(--border);color:var(--text);"></textarea>
+            <div class="flex flex-wrap items-center justify-end gap-2">
+              <button onclick="applySyncImport('overwrite')" class="px-3 py-1.5 rounded-xl text-xs font-semibold soft-pill text-rose-400 hover:border-rose-400 transition">覆盖本机</button>
+              <button onclick="applySyncImport('merge')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 transition">智能合并</button>
+            </div>
+          </div>
+        </div>
+      </details>
     </div>
   </div>
 
@@ -1111,6 +1144,14 @@
     const STORE_KEY = 'mgmt_palace_mastered_v1';
     const THEME_KEY = 'mgmt_palace_theme_v1';
     const NOTES_KEY = 'mgmt_palace_notes_v1';
+    const META_KEY = 'mgmt_palace_meta_v1';
+    const CLOUD_KEY = 'mgmt_palace_cloud_v1';
+
+    // 如需所有设备打开即自动同步（连一次绑定链接都不用点），把你的 Firebase 数据库地址填在下面引号里：
+    const DEFAULT_CLOUD_CONFIG = {
+      dbUrl: 'https://management-dbd0a-default-rtdb.asia-southeast1.firebasedatabase.app',
+      roomId: 'sjd1dgzdx'
+    };
 
     let state = {
       view: 'atlas',
@@ -1145,6 +1186,11 @@
       conflictLevel: 50,
       swotCase: 0,
       notes: {},
+      meta: { mastered: {}, notes: {} },
+      cloud: { dbUrl: DEFAULT_CLOUD_CONFIG.dbUrl, roomId: DEFAULT_CLOUD_CONFIG.roomId },
+      cloudStatus: 'unconfigured', // unconfigured | syncing | synced | error
+      cloudLastSync: null,
+      cloudError: '',
       noteTopicId: null,
       syncModalOpen: false,
       scholarCluster: 'all',
@@ -1156,12 +1202,46 @@
       if (saved) state.mastered = JSON.parse(saved) || {};
       const savedNotes = localStorage.getItem(NOTES_KEY);
       if (savedNotes) state.notes = JSON.parse(savedNotes) || {};
+      const savedMeta = localStorage.getItem(META_KEY);
+      if (savedMeta) {
+        const pm = JSON.parse(savedMeta);
+        if (pm && typeof pm === 'object') {
+          state.meta = { mastered: pm.mastered || {}, notes: pm.notes || {} };
+        }
+      }
+      const savedCloud = localStorage.getItem(CLOUD_KEY);
+      if (savedCloud) {
+        const pc = JSON.parse(savedCloud);
+        if (pc && typeof pc === 'object') {
+          if (pc.dbUrl) state.cloud.dbUrl = normalizeDbUrl(pc.dbUrl);
+          if (pc.roomId) state.cloud.roomId = cleanRoomId(pc.roomId);
+        }
+      }
+      if (state.cloud.dbUrl) state.cloudStatus = 'synced';
       const t = localStorage.getItem(THEME_KEY);
       if (t === 'light' || t === 'dark') state.theme = t;
     } catch (e) {}
 
-    function saveNotes() {
+    function normalizeDbUrl(u) {
+      return String(u || '').trim().replace(/^https:/i, 'https:').replace(/\/+$/, '');
+    }
+
+    function cleanRoomId(r) {
+      const cleaned = String(r || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+      return cleaned || 'sjd1dgzdx';
+    }
+
+    function saveMeta() {
+      try { localStorage.setItem(META_KEY, JSON.stringify(state.meta)); } catch (e) {}
+    }
+
+    function saveCloudStore() {
+      try { localStorage.setItem(CLOUD_KEY, JSON.stringify(state.cloud)); } catch (e) {}
+    }
+
+    function saveNotes(skipCloud) {
       try { localStorage.setItem(NOTES_KEY, JSON.stringify(state.notes)); } catch (e) {}
+      if (!skipCloud) scheduleCloudSync();
     }
 
     function openNoteModal(id) {
@@ -1201,13 +1281,17 @@
       const id = state.noteTopicId;
       if (!id) return;
       const val = document.getElementById('noteTextarea').value.trim();
+      const now = Date.now();
       if (val) {
         state.notes[id] = val;
+        state.meta.notes[id] = now;
         showToast('备注已保存');
       } else {
         delete state.notes[id];
+        state.meta.notes[id] = now;
         showToast('已清空该考点备注');
       }
+      saveMeta();
       saveNotes();
       closeNoteModal();
       renderTopicStage();
@@ -1219,6 +1303,8 @@
         const val = document.getElementById('noteTextarea').value.trim();
         if (val) state.notes[id] = val;
         else delete state.notes[id];
+        state.meta.notes[id] = Date.now();
+        saveMeta();
         saveNotes();
         renderTopicStage();
       }
@@ -1290,6 +1376,11 @@
     function openSyncModal(prefillCode, bannerText) {
       state.syncModalOpen = true;
       updateSyncStatsBar();
+      const dbIn = document.getElementById('cloudDbUrlInput');
+      const rmIn = document.getElementById('cloudRoomInput');
+      if (dbIn) dbIn.value = state.cloud.dbUrl || '';
+      if (rmIn) rmIn.value = state.cloud.roomId || 'sjd1dgzdx';
+      updateCloudUI();
       const banner = document.getElementById('syncLinkBanner');
       if (bannerText) {
         banner.textContent = bannerText;
@@ -1402,6 +1493,261 @@
       }
     }
 
+    // ---- Automatic Cloud Sync (Firebase Realtime Database REST) ----
+    let cloudSyncTimer = null;
+    let cloudSyncBusy = false;
+
+    function getCloudEndpoint() {
+      if (!state.cloud.dbUrl) return '';
+      return `${normalizeDbUrl(state.cloud.dbUrl)}/palace/${cleanRoomId(state.cloud.roomId)}.json`;
+    }
+
+    function updateCloudUI() {
+      const dot = document.getElementById('cloudStatusDot');
+      const txt = document.getElementById('cloudStatusText');
+      const badge = document.getElementById('cloudBadge');
+      const lastEl = document.getElementById('cloudLastSyncText');
+      const st = state.cloudStatus;
+      const map = {
+        unconfigured: { dot: 'bg-amber-400', txt: '云同步', badge: '待配置', bg: 'rgba(245,158,11,0.18)', col: '#fbbf24' },
+        syncing:      { dot: 'bg-sky-400 animate-pulse', txt: '同步中', badge: '同步中…', bg: 'rgba(14,165,233,0.18)', col: '#38bdf8' },
+        synced:       { dot: 'bg-emerald-400', txt: '已同步', badge: '已连接', bg: 'rgba(16,185,129,0.18)', col: '#34d399' },
+        error:        { dot: 'bg-rose-400', txt: '离线', badge: '连接失败', bg: 'rgba(244,63,94,0.18)', col: '#fb7185' }
+      };
+      const cfg = map[st] || map.unconfigured;
+      if (dot) dot.className = `w-2 h-2 rounded-full shrink-0 ${cfg.dot}`;
+      if (txt) txt.textContent = cfg.txt;
+      if (badge) {
+        badge.textContent = cfg.badge;
+        badge.style.background = cfg.bg;
+        badge.style.color = cfg.col;
+      }
+      if (lastEl) {
+        if (st === 'synced' && state.cloudLastSync) {
+          const d = new Date(state.cloudLastSync);
+          const hh = String(d.getHours()).padStart(2, '0');
+          const mm = String(d.getMinutes()).padStart(2, '0');
+          const ss = String(d.getSeconds()).padStart(2, '0');
+          lastEl.textContent = `最近自动同步：${hh}:${mm}:${ss}（空间号：${state.cloud.roomId}）`;
+        } else if (st === 'error') {
+          lastEl.textContent = `暂未连上云端（${state.cloudError || '请检查网络或数据库权限/网址'}），本地改动已保存，联网后将自动重试。`;
+        } else if (st === 'unconfigured') {
+          lastEl.textContent = '启用后，每次修改备注或标记已掌握都会自动上传；另一台设备打开网页、切回前台或每 30 秒会自动拉取最新内容。';
+        }
+      }
+    }
+
+    function mergeCloudState(remote) {
+      let changedLocal = false;
+      let changedRemote = false;
+      const rMastered = (remote && remote.mastered && typeof remote.mastered === 'object') ? remote.mastered : {};
+      const rNotes = (remote && remote.notes && typeof remote.notes === 'object') ? remote.notes : {};
+      const rMetaM = (remote && remote.meta && remote.meta.mastered && typeof remote.meta.mastered === 'object') ? remote.meta.mastered : {};
+      const rMetaN = (remote && remote.meta && remote.meta.notes && typeof remote.meta.notes === 'object') ? remote.meta.notes : {};
+
+      const allM = new Set([...Object.keys(state.mastered), ...Object.keys(rMastered), ...Object.keys(state.meta.mastered), ...Object.keys(rMetaM)]);
+      allM.forEach(id => {
+        const lTs = Number(state.meta.mastered[id] || (state.mastered[id] ? 1 : 0));
+        const rTs = Number(rMetaM[id] || (rMastered[id] ? 1 : 0));
+        const lVal = !!state.mastered[id];
+        const rVal = !!rMastered[id];
+        if (rTs > lTs) {
+          if (rVal) state.mastered[id] = true;
+          else delete state.mastered[id];
+          state.meta.mastered[id] = rTs;
+          changedLocal = true;
+        } else if (lTs > rTs || lVal !== rVal) {
+          changedRemote = true;
+        }
+      });
+
+      const allN = new Set([...Object.keys(state.notes), ...Object.keys(rNotes), ...Object.keys(state.meta.notes), ...Object.keys(rMetaN)]);
+      allN.forEach(id => {
+        const lVal = typeof state.notes[id] === 'string' ? state.notes[id] : '';
+        const rVal = typeof rNotes[id] === 'string' ? rNotes[id] : '';
+        const lTs = Number(state.meta.notes[id] || (lVal ? 1 : 0));
+        const rTs = Number(rMetaN[id] || (rVal ? 1 : 0));
+        if (rTs > lTs) {
+          if (rVal) state.notes[id] = rVal;
+          else delete state.notes[id];
+          state.meta.notes[id] = rTs;
+          changedLocal = true;
+        } else if (lTs > rTs || lVal !== rVal) {
+          changedRemote = true;
+        }
+      });
+
+      return { changedLocal, changedRemote };
+    }
+
+    async function cloudSyncNow(mode) {
+      const endpoint = getCloudEndpoint();
+      if (!endpoint) {
+        state.cloudStatus = 'unconfigured';
+        updateCloudUI();
+        return;
+      }
+      if (cloudSyncBusy) return;
+      if (!navigator.onLine) {
+        state.cloudStatus = 'error';
+        state.cloudError = '当前处于离线状态';
+        updateCloudUI();
+        return;
+      }
+      cloudSyncBusy = true;
+      state.cloudStatus = 'syncing';
+      updateCloudUI();
+      try {
+        const res = await fetch(endpoint, { method: 'GET', cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const remote = await res.json();
+        const { changedLocal, changedRemote } = mergeCloudState(remote || {});
+        if (changedLocal) {
+          saveMeta();
+          saveState(true);
+          saveNotes(true);
+          if (state.view === 'studio') { renderStudioSidebar(); renderTopicStage(); }
+          if (state.view === 'flash') renderFlashCard();
+          if (state.syncModalOpen) updateSyncStatsBar();
+        }
+        if (changedRemote || !remote || mode === 'push') {
+          const payload = {
+            v: 2,
+            updatedAt: Date.now(),
+            mastered: state.mastered,
+            notes: state.notes,
+            meta: state.meta
+          };
+          const putRes = await fetch(endpoint, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!putRes.ok) throw new Error(`写入失败 HTTP ${putRes.status}`);
+        }
+        state.cloudStatus = 'synced';
+        state.cloudLastSync = Date.now();
+        state.cloudError = '';
+        updateCloudUI();
+      } catch (err) {
+        state.cloudStatus = 'error';
+        state.cloudError = err && err.message ? err.message : '网络请求失败';
+        updateCloudUI();
+      } finally {
+        cloudSyncBusy = false;
+      }
+    }
+
+    function scheduleCloudSync() {
+      if (!getCloudEndpoint()) return;
+      clearTimeout(cloudSyncTimer);
+      cloudSyncTimer = setTimeout(() => cloudSyncNow('push'), 800);
+    }
+
+    function saveCloudConfig() {
+      const urlRaw = (document.getElementById('cloudDbUrlInput').value || '').trim();
+      const roomRaw = (document.getElementById('cloudRoomInput').value || '').trim();
+      if (!urlRaw || !/^https:\/\//.test(urlRaw)) {
+        showToast('请输入以 https:// 开头的 Firebase 数据库地址');
+        return;
+      }
+      state.cloud.dbUrl = normalizeDbUrl(urlRaw);
+      state.cloud.roomId = cleanRoomId(roomRaw);
+      saveCloudStore();
+      showToast('已保存云端配置，正在同步…');
+      cloudSyncNow('push');
+    }
+
+    function disconnectCloud() {
+      state.cloud.dbUrl = '';
+      state.cloudStatus = 'unconfigured';
+      state.cloudLastSync = null;
+      saveCloudStore();
+      document.getElementById('cloudDbUrlInput').value = '';
+      updateCloudUI();
+      showToast('已断开自动云同步（本机备注与进度已保留）');
+    }
+
+    function manualCloudSyncNow() {
+      if (!getCloudEndpoint()) {
+        showToast('请先填写 Firebase 数据库地址并保存');
+        return;
+      }
+      cloudSyncNow('pull').then(() => {
+        if (state.cloudStatus === 'synced') showToast('已与云端保持最新 ☁️');
+      });
+    }
+
+    function copyCloudBindLink() {
+      const urlRaw = normalizeDbUrl(document.getElementById('cloudDbUrlInput').value || state.cloud.dbUrl);
+      const roomRaw = cleanRoomId(document.getElementById('cloudRoomInput').value || state.cloud.roomId);
+      if (!urlRaw || !/^https:\/\//.test(urlRaw)) {
+        showToast('请先填入有效的 Firebase 数据库地址');
+        return;
+      }
+      const encoded = utf8ToB64Url(JSON.stringify({ u: urlRaw, r: roomRaw }));
+      const base = location.href.split('#')[0];
+      const link = `${base}#cloud=${encoded}`;
+      const showLinkFallback = () => {
+        const banner = document.getElementById('syncLinkBanner');
+        if (banner) {
+          banner.innerHTML = `<div class="font-bold mb-1">请长按或全选复制下方一键绑定链接：</div><input type="text" readonly value="${link}" onclick="this.select()" class="w-full rounded-lg px-2.5 py-1.5 text-[11px] font-mono" style="background:var(--bg-card);border:1px solid var(--border);color:var(--text);" />`;
+          banner.classList.remove('hidden');
+        }
+        showToast('已在上方生成绑定链接，请全选复制');
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).then(() => showToast('一键绑定链接已复制！在手机打开一次即可自动同步')).catch(showLinkFallback);
+      } else {
+        showLinkFallback();
+      }
+    }
+
+    function checkUrlCloudHash() {
+      try {
+        const h = location.hash || '';
+        const m = h.match(/^#cloud=([A-Za-z0-9\-_]+)/);
+        if (!m) return false;
+        const raw = b64UrlToUtf8(m[1]);
+        const cfg = JSON.parse(raw);
+        if (cfg && cfg.u && /^https:\/\//.test(cfg.u)) {
+          state.cloud.dbUrl = normalizeDbUrl(cfg.u);
+          state.cloud.roomId = cleanRoomId(cfg.r || 'sjd1dgzdx');
+          saveCloudStore();
+          if (history && history.replaceState) {
+            history.replaceState(null, '', location.pathname + location.search);
+          }
+          showToast('已自动绑定云端同步空间，正在拉取数据…');
+          cloudSyncNow('pull');
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function initCloudAutoSync() {
+      updateCloudUI();
+      if (getCloudEndpoint()) {
+        cloudSyncNow('pull');
+      }
+      window.addEventListener('online', () => {
+        if (getCloudEndpoint()) cloudSyncNow('pull');
+      });
+      window.addEventListener('offline', () => {
+        if (getCloudEndpoint()) {
+          state.cloudStatus = 'error';
+          state.cloudError = '当前处于离线状态';
+          updateCloudUI();
+        }
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && getCloudEndpoint()) cloudSyncNow('pull');
+      });
+      setInterval(() => {
+        if (!document.hidden && getCloudEndpoint()) cloudSyncNow('pull');
+      }, 30000);
+    }
+
     function checkUrlSyncHash() {
       try {
         const h = location.hash || '';
@@ -1422,6 +1768,8 @@
       const id = state.noteTopicId;
       if (!id) return;
       delete state.notes[id];
+      state.meta.notes[id] = Date.now();
+      saveMeta();
       saveNotes();
       document.getElementById('noteTextarea').value = '';
       showToast('已清空该考点备注');
@@ -1429,9 +1777,10 @@
       renderTopicStage();
     }
 
-    function saveState() {
+    function saveState(skipCloud) {
       try { localStorage.setItem(STORE_KEY, JSON.stringify(state.mastered)); } catch (e) {}
       updateProgressUI();
+      if (!skipCloud) scheduleCloudSync();
     }
 
     function applyTheme() {
@@ -1692,11 +2041,14 @@
     function toggleMastered(id) {
       if (state.mastered[id]) {
         delete state.mastered[id];
+        state.meta.mastered[id] = Date.now();
         showToast('已标记为待复习');
       } else {
         state.mastered[id] = true;
+        state.meta.mastered[id] = Date.now();
         showToast('已掌握！继续保持 🔥');
       }
+      saveMeta();
       saveState();
       if (state.view === 'studio') { renderStudioSidebar(); renderTopicStage(); }
       if (state.view === 'flash') renderFlashCard();
@@ -3108,7 +3460,8 @@
     applyTheme();
     updateProgressUI();
     switchView('atlas');
-    checkUrlSyncHash();
+    if (!checkUrlCloudHash()) checkUrlSyncHash();
+    initCloudAutoSync();
   </script>
 </body>
 </html>
