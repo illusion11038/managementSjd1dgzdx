@@ -168,7 +168,7 @@
         </div>
         <div class="min-w-0 leading-tight">
           <div class="font-bold text-sm sm:text-base truncate">管理学 · 视觉记忆宫殿</div>
-          <div class="text-[11px] muted truncate hidden sm:block">马工程重点教材 · 绪论 + 12章 · 49个核心考点</div>
+          <div class="text-[11px] muted truncate hidden sm:block">马工程重点教材 · 绪论 + 12章 · 50个核心考点</div>
         </div>
       </div>
 
@@ -191,7 +191,7 @@
             <circle cx="12" cy="12" r="9" fill="none" stroke="rgba(148,163,184,0.28)" stroke-width="3"/>
             <circle id="progressRing" cx="12" cy="12" r="9" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round" stroke-dasharray="56.55" stroke-dashoffset="56.55"/>
           </svg>
-          <span id="progressText">0/49</span>
+          <span id="progressText">0/50</span>
         </div>
         <button id="syncBtn" onclick="openSyncModal()" class="px-2.5 h-9 rounded-xl soft-pill flex items-center gap-1.5 text-xs font-semibold hover:border-sky-400 transition shrink-0" title="多设备联网自动同步"><span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span><span id="cloudStatusText" class="hidden sm:inline">云同步</span></button>
         <button id="themeToggle" class="w-9 h-9 rounded-xl soft-pill flex items-center justify-center text-sm hover:border-indigo-400 transition" title="切换深浅主题">🌙</button>
@@ -199,7 +199,7 @@
     </div>
     <!-- Mobile search bar -->
     <div class="md:hidden px-3 pb-2.5">
-      <input id="searchInputMobile" type="text" placeholder="搜索 49 个重点考点（如 泰勒、SWOT、冲突、控制）…" class="w-full px-3 py-1.5 rounded-xl text-xs soft-pill outline-none" style="color:var(--text);" />
+      <input id="searchInputMobile" type="text" placeholder="搜索 50 个重点考点（如 泰勒、SWOT、冲突、控制）…" class="w-full px-3 py-1.5 rounded-xl text-xs soft-pill outline-none" style="color:var(--text);" />
     </div>
   </header>
 
@@ -238,7 +238,7 @@
           <div class="card rounded-2xl p-4">
             <div class="flex items-center justify-between mb-2">
               <div class="text-sm font-bold">📚 复习导航 · 绪论 + 五大篇 12 章</div>
-              <span class="text-[11px] muted">共 49 个重点</span>
+              <span class="text-[11px] muted">共 50 个重点</span>
             </div>
             <div id="atlasChapterList" class="space-y-2 max-h-[430px] overflow-y-auto pr-1"></div>
           </div>
@@ -288,7 +288,7 @@
     <section id="view-flash" class="hidden fade-in space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3 card rounded-2xl p-4">
         <div class="flex items-center gap-2">
-          <button id="subTabCards" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-500 text-white transition">3D 记忆闪卡 (49张)</button>
+          <button id="subTabCards" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-500 text-white transition">3D 记忆闪卡 (50张)</button>
           <button id="subTabQuiz" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold soft-pill transition">情境速测 (12题)</button>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
@@ -464,7 +464,7 @@
     // 1. CHAPTER METADATA (12 Chapters, 5 Parts, Exact Colors & PDF Pages)
     // =========================================================================
     const CHAPTERS = [
-      { id: 0,  part: '绪论', color: '#f59e0b', title: '绪论',             page: 18,  x: 68,  y: 192 },
+      { id: 0,  part: '绪论', color: '#f59e0b', title: '绪论',             page: 14,  x: 68,  y: 192 },
       { id: 1,  part: '总论', color: '#6366f1', title: '管理导论',         page: 28,  x: 135, y: 120 },
       { id: 2,  part: '总论', color: '#818cf8', title: '管理理论的历史演变', page: 53,  x: 135, y: 265 },
       { id: 3,  part: '决策', color: '#0ea5e9', title: '决策与决策过程',     page: 79,  x: 295, y: 95  },
@@ -484,6 +484,19 @@
     // =========================================================================
     const TOPICS = [
       // -------- 第1章 管理导论 --------
+      {
+        id: 't0-0', ch: 0, page: 'P14–17', title: '中国古代管理思想',
+        tag: '绪论补充',
+        mnemonic: '顺重预依（顺道无为、重人求和、预谋慎战、依法治理）',
+        summary: '中国古代管理实践丰富、思想博大精深，马工程教材以顺道无为、重人求和、预谋慎战、依法治理四大思想为代表。',
+        points: [
+          ['顺道无为（道家）', '在“辨道”（准确认识客观规律）的基础上“顺道”（按客观规律组织管理），追求“无为而治”、顺其自然的柔性管理。'],
+          ['重人求和（儒家等）', '以人为管理核心，重视人的需要、讲求用人之道、强调德治与“和为贵”（“政之所兴，在顺民心”），追求天时地利人和。'],
+          ['预谋慎战（兵家）', '源自《孙子兵法》等军事智慧：强调行动前周密筹划、充分预判风险与条件，谨慎决策、不打无准备之仗。'],
+          ['依法治理（法家）', '组织效率以秩序为前提，法治需遵循“明法”（公开性）、“一法”（统一性与平等性）、“常法”（相对稳定性，随变化适当调整）。'],
+        ],
+        visual: 'ancient_china',
+      },
       {
         id: 't0-1', ch: 0, page: 'P18', title: '亚当·斯密的介绍及其观点',
         tag: '绪论补充',
@@ -1155,7 +1168,7 @@
 
     let state = {
       view: 'atlas',
-      activeTopicId: 't0-1',
+      activeTopicId: 't0-0',
       mastered: {},
       theme: 'dark',
       // Flashcards
@@ -2074,7 +2087,7 @@
           <div class="relative flex flex-wrap items-start justify-between gap-3">
             <div>
               <div class="flex flex-wrap items-center gap-2 text-xs mb-2">
-                <span class="px-2.5 py-0.5 rounded-full font-bold text-white" style="background:${ch.color};">${ch.id === 0 ? '绪论 · P18–25' : '第' + ch.id + '章 · ' + ch.title}</span>
+                <span class="px-2.5 py-0.5 rounded-full font-bold text-white" style="background:${ch.color};">${ch.id === 0 ? '绪论 · P14–25' : '第' + ch.id + '章 · ' + ch.title}</span>
                 <span class="px-2.5 py-0.5 rounded-full soft-pill font-medium">PDF ${t.page}</span>
                 <span class="px-2.5 py-0.5 rounded-full soft-pill">${t.tag}</span>
                 <span class="muted">${idx + 1} / ${TOPICS.length}</span>
@@ -2134,6 +2147,68 @@
     // =========================================================================
     function renderVisual(type, color) {
       switch (type) {
+        case 'ancient_china': {
+          const pillars = [
+            {
+              name: '顺道无为', school: '道家 · 老子/庄子', c: '#0ea5e9',
+              svg: '<path d="M3 15c2.5-4 5-4 7.5 0s5 4 7.5 0 3-2 3-2"/><path d="M3 9c2.5-4 5-4 7.5 0s5 4 7.5 0"/>',
+              core: '辨道 → 顺道 → 无为而治',
+              desc: '先“辨道”（认识客观规律），再“顺道”（按规律组织管理），不违背自然规律胡乱干预，体现顺势而为的柔性管理智慧。',
+              modern: '对应现代：尊重客观规律、战略顺势、授权自治'
+            },
+            {
+              name: '重人求和', school: '儒家等 · 孔孟/管子', c: '#f59e0b',
+              svg: '<circle cx="9" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.2"/><path d="M3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/><path d="M14.5 18.5c.3-2 1.8-3.5 4-3.5 1.2 0 2.2.4 2.8 1.2"/>',
+              core: '以人为本 · 德治求和',
+              desc: '视人为管理核心，重视人的需要、讲求用人之道；“政之所兴，在顺民心”，以“礼之用，和为贵”凝聚组织和谐。',
+              modern: '对应现代：人本管理、组织文化、团队凝聚与激励'
+            },
+            {
+              name: '预谋慎战', school: '兵家 · 《孙子兵法》', c: '#10b981',
+              svg: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/>',
+              core: '预先谋划 · 谨慎决策',
+              desc: '强调事先周密筹划、评估敌我与环境条件，谋定而后动，不轻率冒进；在风险充分预判后再组织实施。',
+              modern: '对应现代：环境分析、战略规划、决策与风险预案'
+            },
+            {
+              name: '依法治理', school: '法家 · 韩非子/商鞅', c: '#f43f5e',
+              svg: '<path d="M12 4v16M5 8h14"/><path d="M6 8l-2 6h4l-2-6zM18 8l-2 6h4l-2-6z"/><path d="M8 20h8"/>',
+              core: '明法 · 一法 · 常法',
+              desc: '活动效率以秩序为前提。法治三大原则：“明法”（公开性）、“一法”（统一性与平等性）、“常法”（相对稳定性，适时调整）。',
+              modern: '对应现代：制度化管理、规范秩序、合规与公平奖惩'
+            }
+          ];
+          const aIdx = typeof state.ancientIdx === 'number' ? state.ancientIdx : 0;
+          const curA = pillars[aIdx];
+          return `<div class="space-y-4">
+            <div class="text-[11px] muted text-center">点击四大代表思想切换学派渊源、核心原则与现代管理对应关系</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              ${pillars.map((pl, i) => `
+                <button onclick="state.ancientIdx=${i};renderTopicStage();" class="rounded-2xl py-3 px-2 flex flex-col items-center justify-center gap-1.5 text-center transition ${i===aIdx ? 'scale-[1.02] shadow-lg text-white' : 'soft-pill hover:border-slate-400'}" style="${i===aIdx ? `background:${pl.c};border-color:${pl.c};` : ''}">
+                  <svg class="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${pl.svg}</svg>
+                  <div class="text-xs sm:text-sm font-extrabold leading-tight">${pl.name}</div>
+                  <div class="text-[10px] ${i===aIdx ? 'opacity-90' : 'muted'} leading-tight">${pl.school}</div>
+                </button>`).join('')}
+            </div>
+            <div class="rounded-2xl p-4 sm:p-5 transition space-y-2" style="background:${curA.c}16;border:1px solid ${curA.c}55;">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 text-base sm:text-lg font-extrabold" style="color:${curA.c};">
+                  <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${curA.svg}</svg>
+                  <span>${curA.name}</span>
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold" style="background:${curA.c}24;color:${curA.c};">${curA.core}</span>
+              </div>
+              <p class="text-xs sm:text-sm leading-relaxed">${curA.desc}</p>
+              <div class="text-[11px] font-semibold pt-1" style="color:${curA.c};">${curA.modern}</div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center text-[11px]">
+              <div class="p-2.5 rounded-xl soft-pill"><div class="font-bold text-rose-400">明法</div><div class="muted mt-0.5">公开性原则</div></div>
+              <div class="p-2.5 rounded-xl soft-pill"><div class="font-bold text-rose-400">一法</div><div class="muted mt-0.5">统一与平等性</div></div>
+              <div class="p-2.5 rounded-xl soft-pill"><div class="font-bold text-rose-400">常法</div><div class="muted mt-0.5">相对稳定性</div></div>
+            </div>
+          </div>`;
+        }
+
         case 'adam_smith':
           return `<div class="space-y-4">
             <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
@@ -3122,7 +3197,7 @@
 
       document.getElementById('flashFront').innerHTML = `
         <div class="flex items-center justify-between text-xs">
-          <span class="px-2.5 py-0.5 rounded-full font-bold text-white" style="background:${ch.color};">${ch.id === 0 ? '绪论 · P18–25' : '第' + ch.id + '章 · ' + ch.title}</span>
+          <span class="px-2.5 py-0.5 rounded-full font-bold text-white" style="background:${ch.color};">${ch.id === 0 ? '绪论 · P14–25' : '第' + ch.id + '章 · ' + ch.title}</span>
           <span class="muted">PDF ${t.page} ${done?'✅':''}</span>
         </div>
         <div class="text-center my-6">
