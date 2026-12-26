@@ -3552,6 +3552,8 @@
               color: c.color,
               clusterLabel: c.axisLabel,
               achieve: sanitizeAchieveHint(p.name, p.achieve),
+              work: sanitizeAchieveHint(p.name, p.work || ''),
+              rel: sanitizeAchieveHint(p.name, (p.rel || '').replace(/[→←↔]+/g, '').trim()),
               page: p.page,
             });
           });
@@ -3735,7 +3737,7 @@
         return `<button onclick="selectMatchNode('right','${uid}')" class="relative w-full text-left rounded-2xl p-2.5 sm:p-3.5 pl-5 sm:pl-6 transition ${wrong ? 'match-shake' : ''}" style="background:${bgCol};border:1.5px solid ${borderCol};cursor:${done ? 'default' : 'pointer'};">
           <span data-match-dot="right:${uid}" class="w-3 h-3 rounded-full absolute -left-1.5 top-1/2 -translate-y-1/2 border-2 transition" style="background:${done ? (g.revealed ? '#f59e0b' : it.color) : sel ? '#a855f7' : 'var(--bg-card)'};border-color:${borderCol};"></span>
           <div class="text-[11px] sm:text-xs leading-relaxed line-clamp-3">${it.achieve}</div>
-          <div class="text-[10px] muted mt-1">${done ? `${it.clusterLabel} · ${it.page}` : '点击匹配左侧人物'}</div>
+          <div class="text-[10px] muted mt-1 truncate">${(() => { const parts = []; if (it.work) parts.push(it.work); if (it.rel) parts.push(it.rel); const info = parts.join(' · ') || it.clusterLabel; return done ? `${info} · ${it.page}` : info; })()}</div>
         </button>`;
       }).join('');
 
