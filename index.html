@@ -155,6 +155,14 @@
       pointer-events: none;
     }
     #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+    @keyframes matchShake {
+      0%, 100% { transform: translateX(0); }
+      22% { transform: translateX(-5px); }
+      45% { transform: translateX(5px); }
+      70% { transform: translateX(-3px); }
+      88% { transform: translateX(3px); }
+    }
+    .match-shake { animation: matchShake 0.36s ease; }
   </style>
 </head>
 <body>
@@ -344,12 +352,23 @@
             <svg class="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
           </div>
         </div>
+        <!-- Sub-view Switcher: Timeline vs Matching Game -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div class="inline-flex items-center gap-1 p-1 rounded-xl soft-pill">
+            <button id="scholarModeAxisBtn" onclick="setScholarMode('axis')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-white bg-indigo-600">人物逻辑轴</button>
+            <button id="scholarModeGameBtn" onclick="setScholarMode('game')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition muted hover:text-white">🔗 连线小游戏</button>
+          </div>
+          <span class="text-[11px] muted">支持点击人物与成就自动绘制连线，电脑手机都顺手</span>
+        </div>
         <!-- Evolution Ribbon -->
-        <div id="scholarAxisRibbon" class="flex flex-wrap items-center gap-2 pt-2"></div>
+        <div id="scholarAxisRibbon" class="flex flex-wrap items-center gap-2 pt-1"></div>
       </div>
 
       <!-- Vertical Logical Timeline Container -->
       <div id="scholarsTimeline" class="relative space-y-6"></div>
+
+      <!-- Scholar Matching Line Game -->
+      <div id="scholarGamePanel" class="hidden card rounded-3xl p-4 sm:p-6 space-y-4"></div>
     </section>
 
   </main>
@@ -1208,6 +1227,8 @@
       syncModalOpen: false,
       scholarCluster: 'all',
       scholarQuery: '',
+      scholarMode: 'axis',
+      matchGame: null,
     };
 
     try {
@@ -3447,15 +3468,335 @@
       }
     ];
 
+    function setScholarMode(mode) {
+      state.scholarMode = mode === 'game' ? 'game' : 'axis';
+      const axisBtn = document.getElementById('scholarModeAxisBtn');
+      const gameBtn = document.getElementById('scholarModeGameBtn');
+      const timeline = document.getElementById('scholarsTimeline');
+      const gamePanel = document.getElementById('scholarGamePanel');
+      const searchWrap = document.getElementById('scholarSearchInput')?.parentElement;
+      if (axisBtn && gameBtn) {
+        if (state.scholarMode === 'axis') {
+          axisBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-white bg-indigo-600';
+          gameBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition muted';
+        } else {
+          axisBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition muted';
+          gameBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-white bg-purple-600';
+        }
+      }
+      if (searchWrap) searchWrap.classList.toggle('hidden', state.scholarMode === 'game');
+      if (timeline) timeline.classList.toggle('hidden', state.scholarMode === 'game');
+      if (gamePanel) gamePanel.classList.toggle('hidden', state.scholarMode !== 'game');
+      if (state.scholarMode === 'game') {
+        if (!state.matchGame || state.matchGame.scope !== state.scholarCluster) {
+          initScholarMatchGame(state.scholarCluster);
+        } else {
+          renderScholarMatchGame();
+        }
+      } else {
+        renderScholarsView();
+      }
+    }
+
     function setScholarCluster(id) {
       state.scholarCluster = id;
-      renderScholarsView();
+      if (state.scholarMode === 'game') {
+        renderScholarsRibbonOnly();
+        initScholarMatchGame(id);
+      } else {
+        renderScholarsView();
+      }
     }
+
+    function renderScholarsRibbonOnly() {
+      const ribbon = document.getElementById('scholarAxisRibbon');
+      if (!ribbon) return;
+      const totalPeople = SCHOLAR_CLUSTERS.reduce((sum, c) => sum + c.people.length, 0);
+      ribbon.innerHTML = [
+        `<button onclick="setScholarCluster('all')" class="px-3 py-1.5 rounded-full text-xs font-bold transition ${state.scholarCluster === 'all' ? 'text-white bg-indigo-600' : 'soft-pill hover:border-indigo-400'}">全部 (${totalPeople})</button>`,
+        ...SCHOLAR_CLUSTERS.map(c => {
+          const active = state.scholarCluster === c.id;
+          return `<button onclick="setScholarCluster('${c.id}')" class="px-3 py-1.5 rounded-full text-xs font-semibold transition flex items-center gap-1.5 ${active ? 'text-white' : 'soft-pill hover:border-slate-400'}" style="${active ? `background:${c.color};` : ''}"><span class="w-2 h-2 rounded-full shrink-0" style="background:${active ? '#fff' : c.color};"></span><span>${c.axisLabel}</span></button>`;
+        })
+      ].join('<span class="muted text-xs hidden sm:inline">→</span>');
+    }
+
+    function shuffleArr(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function sanitizeAchieveHint(name, achieve) {
+      let s = String(achieve || '');
+      const parts = String(name || '').split(/[·/、，\s]+/).filter(x => x.length >= 2);
+      parts.forEach(pt => {
+        s = s.replaceAll(pt, '该学者');
+      });
+      return s;
+    }
+
+    function initScholarMatchGame(scope) {
+      const targetScope = scope || state.scholarCluster || 'all';
+      const pool = [];
+      SCHOLAR_CLUSTERS.forEach(c => {
+        if (targetScope === 'all' || c.id === targetScope) {
+          c.people.forEach((p, idx) => {
+            pool.push({
+              uid: `${c.id}_${idx}`,
+              name: p.name,
+              en: p.en,
+              color: c.color,
+              clusterLabel: c.axisLabel,
+              achieve: sanitizeAchieveHint(p.name, p.achieve),
+              page: p.page,
+            });
+          });
+        }
+      });
+      const count = Math.min(6, pool.length);
+      const chosen = shuffleArr(pool).slice(0, count);
+      state.matchGame = {
+        scope: targetScope,
+        items: chosen,
+        leftOrder: shuffleArr(chosen.map(x => x.uid)),
+        rightOrder: shuffleArr(chosen.map(x => x.uid)),
+        selectedLeft: null,
+        selectedRight: null,
+        matches: {}, // leftUid -> rightUid (only correct matches stored)
+        wrongFlash: null, // { leftUid, rightUid }
+        attempts: 0,
+        correct: 0,
+        streak: 0,
+        bestStreak: 0,
+        revealed: false,
+      };
+      renderScholarMatchGame();
+    }
+
+    function selectMatchNode(side, uid) {
+      const g = state.matchGame;
+      if (!g || g.revealed) return;
+      if (side === 'left' && g.matches[uid]) return;
+      if (side === 'right' && Object.values(g.matches).includes(uid)) return;
+
+      if (side === 'left') {
+        g.selectedLeft = (g.selectedLeft === uid) ? null : uid;
+      } else {
+        g.selectedRight = (g.selectedRight === uid) ? null : uid;
+      }
+
+      if (g.selectedLeft && g.selectedRight) {
+        const lUid = g.selectedLeft;
+        const rUid = g.selectedRight;
+        g.attempts += 1;
+        if (lUid === rUid) {
+          g.matches[lUid] = rUid;
+          g.correct += 1;
+          g.streak += 1;
+          if (g.streak > g.bestStreak) g.bestStreak = g.streak;
+          g.selectedLeft = null;
+          g.selectedRight = null;
+          if (Object.keys(g.matches).length === g.items.length) {
+            showToast('全部连线成功！太强了 🎉');
+          } else {
+            showToast('配对正确 ✓');
+          }
+          renderScholarMatchGame();
+        } else {
+          g.streak = 0;
+          g.wrongFlash = { leftUid: lUid, rightUid: rUid };
+          g.selectedLeft = null;
+          g.selectedRight = null;
+          showToast('不对哦，再想想对应关系 ✗');
+          renderScholarMatchGame();
+          setTimeout(() => {
+            if (state.matchGame && state.matchGame.wrongFlash &&
+                state.matchGame.wrongFlash.leftUid === lUid &&
+                state.matchGame.wrongFlash.rightUid === rUid) {
+              state.matchGame.wrongFlash = null;
+              renderScholarMatchGame();
+            }
+          }, 680);
+        }
+      } else {
+        renderScholarMatchGame();
+      }
+    }
+
+    function clearMatchLines() {
+      const g = state.matchGame;
+      if (!g) return;
+      g.matches = {};
+      g.selectedLeft = null;
+      g.selectedRight = null;
+      g.wrongFlash = null;
+      g.revealed = false;
+      g.attempts = 0;
+      g.correct = 0;
+      g.streak = 0;
+      renderScholarMatchGame();
+    }
+
+    function revealMatchAnswers() {
+      const g = state.matchGame;
+      if (!g) return;
+      g.items.forEach(it => { g.matches[it.uid] = it.uid; });
+      g.selectedLeft = null;
+      g.selectedRight = null;
+      g.wrongFlash = null;
+      g.revealed = true;
+      renderScholarMatchGame();
+    }
+
+    function drawMatchGameLines() {
+      const g = state.matchGame;
+      const arena = document.getElementById('matchArena');
+      const svg = document.getElementById('matchSvg');
+      if (!g || !arena || !svg) return;
+      const ar = arena.getBoundingClientRect();
+      if (!ar.width || !ar.height) return;
+      svg.setAttribute('viewBox', `0 0 ${ar.width} ${ar.height}`);
+      svg.setAttribute('width', ar.width);
+      svg.setAttribute('height', ar.height);
+
+      const getAnchor = (side, uid) => {
+        const el = arena.querySelector(`[data-match-dot="${side}:${uid}"]`);
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        return { x: r.left - ar.left + r.width / 2, y: r.top - ar.top + r.height / 2 };
+      };
+
+      const makeCurve = (p1, p2, stroke, width, dash, opacity) => {
+        const dx = Math.max(36, Math.abs(p2.x - p1.x) * 0.52);
+        const d = `M ${p1.x} ${p1.y} C ${p1.x + dx} ${p1.y}, ${p2.x - dx} ${p2.y}, ${p2.x} ${p2.y}`;
+        return `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" ${dash ? `stroke-dasharray="${dash}"` : ''} opacity="${opacity}"/>`;
+      };
+
+      let paths = '';
+      Object.entries(g.matches).forEach(([lUid, rUid]) => {
+        const p1 = getAnchor('left', lUid);
+        const p2 = getAnchor('right', rUid);
+        const item = g.items.find(x => x.uid === lUid);
+        if (p1 && p2) {
+          paths += makeCurve(p1, p2, g.revealed ? '#f59e0b' : (item?.color || '#10b981'), 3.2, '', 0.92);
+        }
+      });
+
+      if (g.wrongFlash) {
+        const p1 = getAnchor('left', g.wrongFlash.leftUid);
+        const p2 = getAnchor('right', g.wrongFlash.rightUid);
+        if (p1 && p2) {
+          paths += makeCurve(p1, p2, '#f43f5e', 3, '6 5', 0.95);
+        }
+      }
+
+      svg.innerHTML = paths;
+    }
+
+    function renderScholarMatchGame() {
+      const panel = document.getElementById('scholarGamePanel');
+      const g = state.matchGame;
+      if (!panel || !g) return;
+
+      const byId = {};
+      g.items.forEach(it => { byId[it.uid] = it; });
+      const matchedCount = Object.keys(g.matches).length;
+      const total = g.items.length;
+      const allDone = matchedCount === total && total > 0;
+      const acc = g.attempts > 0 ? Math.round((g.correct / g.attempts) * 100) : 100;
+      const scopeName = g.scope === 'all' ? '全部学派随机抽取' : (SCHOLAR_CLUSTERS.find(c => c.id === g.scope)?.axisLabel || '');
+
+      const leftHtml = g.leftOrder.map(uid => {
+        const it = byId[uid];
+        const done = !!g.matches[uid];
+        const sel = g.selectedLeft === uid;
+        const wrong = g.wrongFlash && g.wrongFlash.leftUid === uid;
+        const borderCol = wrong ? '#f43f5e' : sel ? '#a855f7' : done ? (g.revealed ? '#f59e0b' : it.color) : 'var(--border)';
+        const bgCol = wrong ? 'rgba(244,63,94,0.14)' : sel ? 'rgba(168,85,247,0.16)' : done ? `${g.revealed ? '#f59e0b' : it.color}18` : 'var(--bg-soft)';
+        return `<button onclick="selectMatchNode('left','${uid}')" class="relative w-full text-left rounded-2xl p-2.5 sm:p-3.5 pr-5 sm:pr-6 transition ${wrong ? 'match-shake' : ''}" style="background:${bgCol};border:1.5px solid ${borderCol};cursor:${done ? 'default' : 'pointer'};">
+          <div class="font-extrabold text-xs sm:text-sm leading-snug">${done ? '✓ ' : ''}${it.name}</div>
+          <div class="text-[10px] muted mt-0.5 truncate">${it.en}</div>
+          <span data-match-dot="left:${uid}" class="w-3 h-3 rounded-full absolute -right-1.5 top-1/2 -translate-y-1/2 border-2 transition" style="background:${done ? (g.revealed ? '#f59e0b' : it.color) : sel ? '#a855f7' : 'var(--bg-card)'};border-color:${borderCol};"></span>
+        </button>`;
+      }).join('');
+
+      const rightMatchedSet = new Set(Object.values(g.matches));
+      const rightHtml = g.rightOrder.map(uid => {
+        const it = byId[uid];
+        const done = rightMatchedSet.has(uid);
+        const sel = g.selectedRight === uid;
+        const wrong = g.wrongFlash && g.wrongFlash.rightUid === uid;
+        const borderCol = wrong ? '#f43f5e' : sel ? '#a855f7' : done ? (g.revealed ? '#f59e0b' : it.color) : 'var(--border)';
+        const bgCol = wrong ? 'rgba(244,63,94,0.14)' : sel ? 'rgba(168,85,247,0.16)' : done ? `${g.revealed ? '#f59e0b' : it.color}18` : 'var(--bg-soft)';
+        return `<button onclick="selectMatchNode('right','${uid}')" class="relative w-full text-left rounded-2xl p-2.5 sm:p-3.5 pl-5 sm:pl-6 transition ${wrong ? 'match-shake' : ''}" style="background:${bgCol};border:1.5px solid ${borderCol};cursor:${done ? 'default' : 'pointer'};">
+          <span data-match-dot="right:${uid}" class="w-3 h-3 rounded-full absolute -left-1.5 top-1/2 -translate-y-1/2 border-2 transition" style="background:${done ? (g.revealed ? '#f59e0b' : it.color) : sel ? '#a855f7' : 'var(--bg-card)'};border-color:${borderCol};"></span>
+          <div class="text-[11px] sm:text-xs leading-relaxed line-clamp-3">${it.achieve}</div>
+          <div class="text-[10px] muted mt-1">${done ? `${it.clusterLabel} · ${it.page}` : '点击匹配左侧人物'}</div>
+        </button>`;
+      }).join('');
+
+      panel.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-base sm:text-lg font-extrabold">🔗 人物 ↔ 成就连线挑战</h3>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] soft-pill muted">${scopeName}</span>
+            </div>
+            <p class="text-xs muted mt-1">先点左侧人物名字，再点右侧对应主要成就即可自动连线（也可先右后左）。切换上方学派标签可专项练习！</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="clearMatchLines()" class="px-3 py-1.5 rounded-xl text-xs font-semibold soft-pill hover:border-slate-400 transition">重置本组</button>
+            <button onclick="revealMatchAnswers()" class="px-3 py-1.5 rounded-xl text-xs font-semibold soft-pill text-amber-400 hover:border-amber-400 transition">显示答案</button>
+            <button onclick="initScholarMatchGame('${g.scope}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-purple-600 hover:bg-purple-500 transition">换一组 ↻</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="px-2.5 py-1 rounded-xl soft-pill font-bold">进度：<span class="text-emerald-400">${matchedCount}</span> / ${total}</span>
+          <span class="px-2.5 py-1 rounded-xl soft-pill font-semibold">连对：🔥 ${g.streak}</span>
+          <span class="px-2.5 py-1 rounded-xl soft-pill font-semibold">正确率：${g.attempts ? acc + '%' : '—'}</span>
+        </div>
+
+        ${allDone && !g.revealed ? `
+          <div class="rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs" style="background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.38);">
+            <span class="font-bold text-emerald-400">🎉 本组 ${total} 对全部连线完成！最高连对 ${g.bestStreak}，正确率 ${acc}%。</span>
+            <button onclick="initScholarMatchGame('${g.scope}')" class="px-3 py-1.5 rounded-xl font-bold text-white bg-emerald-600 hover:bg-emerald-500 transition">再来一组 →</button>
+          </div>
+        ` : ''}
+
+        <div id="matchArena" class="relative grid grid-cols-[minmax(0,38%)_minmax(0,62%)] sm:grid-cols-[minmax(0,32%)_minmax(0,68%)] gap-x-8 sm:gap-x-16 gap-y-2.5 pt-1">
+          <svg id="matchSvg" class="pointer-events-none absolute inset-0 w-full h-full" style="z-index:1;"></svg>
+          <div class="flex flex-col justify-between gap-2.5 relative" style="z-index:2;">${leftHtml}</div>
+          <div class="flex flex-col justify-between gap-2.5 relative" style="z-index:2;">${rightHtml}</div>
+        </div>
+      `;
+
+      requestAnimationFrame(drawMatchGameLines);
+    }
+
+    window.addEventListener('resize', () => {
+      if (state.view === 'scholars' && state.scholarMode === 'game') {
+        requestAnimationFrame(drawMatchGameLines);
+      }
+    });
 
     function renderScholarsView() {
       const ribbon = document.getElementById('scholarAxisRibbon');
       const timeline = document.getElementById('scholarsTimeline');
       if (!ribbon || !timeline) return;
+      if (state.scholarMode === 'game') {
+        renderScholarsRibbonOnly();
+        if (!state.matchGame || state.matchGame.scope !== state.scholarCluster) {
+          initScholarMatchGame(state.scholarCluster);
+        } else {
+          renderScholarMatchGame();
+        }
+        return;
+      }
 
       const totalPeople = SCHOLAR_CLUSTERS.reduce((sum, c) => sum + c.people.length, 0);
       ribbon.innerHTML = [
